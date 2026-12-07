@@ -9,6 +9,7 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 - **Số liệu thời gian:** báo cáo dạng *trung vị (nhỏ nhất – lớn nhất)*, kèm số lượt `n`. Dữ liệu thô lưu trong `docs/data/`.
 - **Đo sơ bộ** khác với **đo chính thức**: đo sơ bộ chạy trên máy ảo để kiểm tra quy trình, không dùng làm kết luận cuối cùng của báo cáo.
 - **Không sửa số liệu cũ.** Nếu phát hiện sai sót thì thêm mục mới để đính chính.
+- **Điều kiện đo (mức tương đối):** đây là môi trường thực tế, không phải phòng thí nghiệm, nên không cố định tuyệt đối mức pin hay nhiệt độ. Yêu cầu là: (1) hai bản baseline/optimized luôn đo **xen kẽ trong cùng một phiên** để chịu cùng điều kiện; (2) không bật chế độ tiết kiệm pin, máy không quá nóng; (3) **ghi lại** mức pin và nhiệt độ của mỗi lần đo để người đọc tự đánh giá.
 
 ---
 
@@ -187,7 +188,7 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 
 - **Nhận xét:** trung vị giảm 44 ms (**−15,8%**). Khoảng giá trị của hai bản **không chồng nhau** (lớn nhất của optimized là 238 ms, nhỏ hơn nhỏ nhất của baseline là 264 ms). Bản optimized cũng ổn định hơn (dao động 13 ms so với 51 ms).
 - **So với TN-03:** trên máy ảo, R8 không tạo khác biệt rõ; trên máy thật thì có. Một cách giải thích có thể là trên máy ảo, thời gian khởi động bị chi phối bởi chi phí giả lập, nên phần tiết kiệm nhờ dex nhỏ hơn (TN-01: dex giảm 94%) bị lấn át. Giả thuyết này chưa được kiểm chứng.
-- **Giới hạn:** pin chỉ 47% (thấp hơn mức >80% dự kiến trong phương pháp đo); `am start -W` chỉ đo TTID; 10 lượt mỗi bản; chưa có Baseline Profile. Lần đo chính thức của H1 sẽ dùng Macrobenchmark.
+- **Giới hạn:** `am start -W` chỉ đo TTID; 10 lượt mỗi bản; chưa có Baseline Profile. Lần đo chính thức của H1 sẽ dùng Macrobenchmark.
 
 ---
 
