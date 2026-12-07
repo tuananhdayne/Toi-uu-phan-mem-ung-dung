@@ -65,7 +65,7 @@ class AiService(
             require(rawUrl.isNotBlank()) { "Vui lòng cấu hình máy chủ AI trước." }
             val cleanBase = if (rawUrl.endsWith("/v1")) rawUrl.substringBeforeLast("/v1") else rawUrl
             val endpoint = "$cleanBase/v1/chat/completions"
-            val actualModel = modelName.trim().ifBlank { "ag/gemini-3.7-flash-high" }
+            val actualModel = modelName.trim().ifBlank { FinanceDatabaseHelper.DEFAULT_AI_MODEL }
             val categoryNames = categories.filter { it.type == "EXPENSE" }.joinToString(", ") { it.name }
             val encodedImage = Base64.encodeToString(imageBytes, Base64.NO_WRAP)
 
@@ -228,13 +228,12 @@ class AiService(
             val cleanBase = if (rawUrl.endsWith("/v1")) rawUrl.substringBeforeLast("/v1") else rawUrl
             val endpoint = "$cleanBase/v1/chat/completions"
 
-            // Mapping alias linh hoạt: tự động chuyển các cách gọi tên model sang mã định danh chuẩn đang hoạt động
+            // Ten model cu (da ngung) va ten trong -> model mac dinh hien tai (cau hinh o local.properties: AI_MODEL)
             val actualModel = when (modelName.trim().lowercase()) {
                 "gemini3.7flash", "gemini-3.7-flash", "gemini37flash", "gemini 3.7 flash", "gemini 3.7",
-                "ag/gemini-3.7-flash-high", "ag/gemini-3.7-flash", "ag/gemini-3.7-flash-medium" -> "ag/gemini-3.8-flash"
-                "gemini3.8flash", "gemini-3.8-flash", "gemini38flash", "gemini 3.8 flash", "gemini 3.8" -> "ag/gemini-3.8-flash"
-                "qwen2.5-3b-instruct", "qwen" -> "ag/gemini-3.8-flash"
-                "" -> "ag/gemini-3.8-flash"
+                "ag/gemini-3.7-flash-high", "ag/gemini-3.7-flash", "ag/gemini-3.7-flash-medium",
+                "gemini3.8flash", "gemini-3.8-flash", "gemini38flash", "gemini 3.8 flash", "gemini 3.8",
+                "ag/gemini-3.8-flash", "qwen2.5-3b-instruct", "qwen", "" -> FinanceDatabaseHelper.DEFAULT_AI_MODEL
                 else -> modelName.trim()
             }
 

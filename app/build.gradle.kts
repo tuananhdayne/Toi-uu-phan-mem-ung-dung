@@ -5,7 +5,7 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-fun localProp(name: String): String = "\"" + localProps.getProperty(name, "") + "\""
+fun localProp(name: String, default: String = ""): String = "\"" + localProps.getProperty(name, default) + "\""
 
 plugins {
   alias(libs.plugins.android.application)
@@ -27,6 +27,7 @@ android {
 
         buildConfigField("String", "AI_API_KEY", localProp("AI_API_KEY"))
         buildConfigField("String", "JEV_API_KEY", localProp("JEV_API_KEY"))
+        buildConfigField("String", "AI_MODEL", localProp("AI_MODEL", "ag/gemini-4-hydrogen-medium"))
     }
 
     // Hai phien ban build tu cung ma nguon de so sanh tren cung 1 thiet bi.
