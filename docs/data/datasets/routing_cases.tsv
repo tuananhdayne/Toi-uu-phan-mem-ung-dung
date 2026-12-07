@@ -1,0 +1,41 @@
+id	text	expected_route	expected_items
+R01	Ăn phở bò 55k	LOCAL	EXPENSE|Ăn uống|55000
+R02	Đổ xăng xe máy 80.000đ	LOCAL	EXPENSE|Đi lại|80000
+R03	Đóng tiền thuê trọ tháng này 3tr5	LOCAL	EXPENSE|Nhà ở|3500000
+R04	Mua áo khoác mới hết 420 nghìn	LOCAL	EXPENSE|Mua sắm|420000
+R05	Đi xem phim CGV 180k	LOCAL	EXPENSE|Giải trí|180000
+R06	Đóng học phí tiếng Anh 2 triệu	LOCAL	EXPENSE|Giáo dục|2000000
+R07	Mua thuốc cảm ở nhà thuốc 95k	LOCAL	EXPENSE|Sức khỏe|95000
+R08	Mừng đám cưới bạn thân 1tr	LOCAL	EXPENSE|Hiếu hỉ|1000000
+R09	Gửi tiết kiệm ngân hàng 5 triệu	LOCAL	EXPENSE|Tiết kiệm|5000000
+R10	Trả nợ tiền góp xe tháng 12 hết 2tr5	LOCAL	EXPENSE|Trả nợ|2500000
+R11	Nhận lương tháng 11 được 18 triệu	LOCAL	INCOME|Lương|18000000
+R12	Được thưởng dự án cuối năm 3tr2	LOCAL	INCOME|Thưởng|3200000
+R13	an trua com tam 45k	LOCAL	EXPENSE|Ăn uống|45000
+R14	di grab ra san bay 180k	LOCAL	EXPENSE|Đi lại|180000
+R15	dong tien dien nuoc thang nay 650000	LOCAL	EXPENSE|Nhà ở|650000
+R16	kham rang o phong kham 500 nghin	LOCAL	EXPENSE|Sức khỏe|500000
+R17	nhan tien lam them thiet ke logo 1tr5	LOCAL	INCOME|Làm thêm|1500000
+R18	lai co phieu thang nay 2 trieu	LOCAL	INCOME|Đầu tư|2000000
+R19	Ăn sáng bún bò 40k, uống cà phê 25k	LOCAL	EXPENSE|Ăn uống|40000;EXPENSE|Ăn uống|25000
+R20	Đổ xăng 70k và gửi xe 10k	LOCAL	EXPENSE|Đi lại|70000;EXPENSE|Đi lại|10000
+R21	Mua sách giáo trình 150.000, mua vở viết 45k và ăn trưa 50k	LOCAL	EXPENSE|Giáo dục|150000;EXPENSE|Giáo dục|45000;EXPENSE|Ăn uống|50000
+R22	Mua giày thể thao 850k và đi xem phim 120k	LOCAL	EXPENSE|Mua sắm|850000;EXPENSE|Giải trí|120000
+R23	Nhận lương 15 triệu, thưởng chuyên cần 500 nghìn	LOCAL	INCOME|Lương|15000000;INCOME|Thưởng|500000
+R24	Đóng tiền nhà 4tr, trả nợ thẻ tín dụng 1tr5 và gửi tiết kiệm 2tr	LOCAL	EXPENSE|Nhà ở|4000000;EXPENSE|Trả nợ|1500000;EXPENSE|Tiết kiệm|2000000
+R25	Tổng chi tiêu tháng này của mình là bao nhiêu rồi?	LLM	
+R26	Tuần này mình tiêu hết bao nhiêu tiền ăn uống vậy?	LLM	
+R27	Ngân sách ăn uống tháng này còn bao nhiêu nữa?	LLM	
+R28	Mình còn được tiêu bao nhiêu tiền trong hạn mức tháng 12?	LLM	
+R29	Sửa giúp mình khoản ăn sáng lúc nãy thành 55k nhé	LLM	
+R30	Đổi danh mục khoản mua quà hôm qua từ Mua sắm sang Hiếu hỉ giúp mình	LLM	
+R31	Xóa hộ mình giao dịch cà phê 35k vừa nhập nhầm	LLM	
+R32	Hủy bỏ khoản chi 200k hôm nay giúp mình nhé	LLM	
+R33	Đặt ngân sách cho mục Ăn uống tháng này là 4 triệu	LLM	
+R34	Giới hạn tổng chi tiêu tháng 12 tối đa 12 triệu giúp tôi	LLM	
+R35	Tạo thêm danh mục chi tiêu mới tên là Thú cưng	LLM	
+R36	Thêm giúp mình một danh mục thu nhập mới là Cho thuê nhà	LLM	
+R37	Tháng này tiêu hơi lố, cho mình xin lời khuyên tiết kiệm với	LLM	
+R38	Làm sao để cân đối lại chi tiêu khi tiền ăn uống chiếm quá nhiều?	LLM	
+R39	Trả cho anh Tuấn 200k	LLM	
+R40	Chuyển khoản cho Minh 500k	LLM	

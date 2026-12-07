@@ -5,6 +5,10 @@ import com.example.apptaichinh.data.ai.prompts.AgentPrompts
 import com.example.apptaichinh.data.ai.tools.LocalToolExecutor
 import com.example.apptaichinh.data.ai.tools.ToolDefinitions
 import com.example.apptaichinh.data.db.FinanceDatabaseHelper
+import com.example.apptaichinh.data.ai.routing.HybridRouter
+import com.example.apptaichinh.data.ai.security.PiiRedactor
+import com.example.apptaichinh.data.ai.security.PromptGuard
+import com.example.apptaichinh.opt.OptFlags
 import com.example.apptaichinh.data.model.Category
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,6 +34,18 @@ sealed class AiResponse {
     data class Error(val message: String) : AiResponse()
 }
 
+/** Số liệu của một lượt xử lý tin nhắn, phục vụ đo đạc (H2, B1, B2). */
+data class AiCallMetrics(
+    val source: String,            // "LOCAL" (xử lý trên máy) hoặc "LLM"
+    val llmCalls: Int = 0,
+    val promptTokens: Int = 0,
+    val completionTokens: Int = 0,
+    val latencyMs: Long = 0,
+    val blockedActions: Int = 0,   // B1: số hành động bị PromptGuard chặn
+    val piiRedacted: Int = 0,      // B2: số giá trị PII đã che trước khi gửi đi
+    val routeReason: String = ""
+)
+
 /**
  * Service điều phối AI Đa Tác Tử (Multi-Agent System) với vòng lặp ReAct tự trị:
  * - Bước 1: Phân tích ý định & lập kế hoạch tuần tự.
@@ -51,6 +67,15 @@ class AiService(
         .build()
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+
+    /** Số liệu của lượt sendMessage gần nhất (đọc bởi harness đo đạc và màn Demo). */
+    @Volatile
+    var lastMetrics: AiCallMetrics? = null
+        private set
+
+    /** Hook chỉ để đo đạc: nhận nguyên văn body JSON gửi tới LLM (kiểm tra rò rỉ PII). */
+    @Volatile
+    var requestObserver: ((String) -> Unit)? = null
 
     suspend fun analyzeReceipt(
         imageBytes: ByteArray,
@@ -204,7 +229,27 @@ class AiService(
         modelName: String,
         apiKey: String = ""
     ): AiResponse = withContext(Dispatchers.IO) {
+        val startNs = System.nanoTime()
+        lastMetrics = null
+        var llmCalls = 0
+        var promptTokens = 0
+        var completionTokens = 0
+        val pii = PiiRedactor.Session()
+        // B2: chỉ che PII khi bật cờ; ở bản baseline hàm này giữ nguyên văn bản.
+        fun out(text: String): String = if (OptFlags.PII_REDACTION) PiiRedactor.redact(text, pii) else text
+        fun elapsedMs() = (System.nanoTime() - startNs) / 1_000_000
         try {
+            // --- H2: ĐỊNH TUYẾN LAI – câu ghi chép đơn giản xử lý ngay trên máy, không gọi LLM ---
+            if (OptFlags.HYBRID_ROUTING) {
+                val decision = HybridRouter.route(userMessage, categories)
+                if (decision.handledLocally) {
+                    val reply = composeReply(decision.actions, "", 0)
+                    lastMetrics = AiCallMetrics(source = "LOCAL", latencyMs = elapsedMs(), routeReason = decision.reason)
+                    return@withContext reply
+                }
+                lastMetrics = AiCallMetrics(source = "LLM", routeReason = decision.reason)
+            }
+
             // --- BƯỚC 0: JEV INPUT GUARDRAIL BẮT BUỘC (TypeSafe AI SystemOne) ---
             // Luôn kích hoạt bảo vệ để chống lạm dụng token, người dùng không thể tắt
             val jevKey = FinanceDatabaseHelper.DEFAULT_JEV_API_KEY
@@ -241,7 +286,8 @@ class AiService(
             val messagesArray = JSONArray()
             val systemMsg = JSONObject().apply {
                 put("role", "system")
-                put("content", AgentPrompts.buildOrchestratorPrompt(categories))
+                val base = AgentPrompts.buildOrchestratorPrompt(categories)
+                put("content", if (OptFlags.PROMPT_GUARD) base + "\n" + PromptGuard.SYSTEM_RULE else base)
             }
             messagesArray.put(systemMsg)
 
@@ -263,7 +309,7 @@ class AiService(
                     MessageSender.USER -> {
                         messagesArray.put(JSONObject().apply {
                             put("role", "user")
-                            put("content", msg.text)
+                            put("content", out(msg.text))
                         })
                     }
 
@@ -301,7 +347,7 @@ class AiService(
 
                         messagesArray.put(JSONObject().apply {
                             put("role", "assistant")
-                            put("content", msg.text + statusContext)
+                            put("content", out(msg.text + statusContext))
                         })
                     }
 
@@ -309,7 +355,7 @@ class AiService(
                         // Nạp cả thông báo xác nhận hệ thống vào ngữ cảnh để AI biết giao dịch đã thành công
                         messagesArray.put(JSONObject().apply {
                             put("role", "user")
-                            put("content", "[HỆ THỐNG]: ${msg.text}")
+                            put("content", out("[HỆ THỐNG]: ${msg.text}"))
                         })
                     }
                 }
@@ -318,7 +364,7 @@ class AiService(
             // 3. Nạp tin nhắn hiện tại của người dùng
             messagesArray.put(JSONObject().apply {
                 put("role", "user")
-                put("content", userMessage)
+                put("content", out(userMessage))
             })
 
             val pendingToolActions = mutableListOf<ToolAction>()
@@ -336,7 +382,10 @@ class AiService(
                     put("temperature", 0.1) // Nhiệt độ thấp giúp trích xuất chuẩn xác và ổn định
                 }
 
-                val body = payload.toString().toRequestBody(jsonMediaType)
+                val payloadStr = payload.toString()
+                requestObserver?.invoke(payloadStr)
+                llmCalls++
+                val body = payloadStr.toRequestBody(jsonMediaType)
                 val reqBuilder = Request.Builder()
                     .url(endpoint)
                     .addHeader("ngrok-skip-browser-warning", "true")
@@ -358,6 +407,10 @@ class AiService(
                 }
 
                 val jsonResponse = JSONObject(responseStr)
+                jsonResponse.optJSONObject("usage")?.let { u ->
+                    promptTokens += u.optInt("prompt_tokens", 0)
+                    completionTokens += u.optInt("completion_tokens", 0)
+                }
                 val choices = jsonResponse.optJSONArray("choices")
                 if (choices == null || choices.length() == 0) {
                     break
@@ -397,7 +450,10 @@ class AiService(
 
                     if (localToolExecutor.isQueryTool(functionName)) {
                         // A. Thực thi Query Tool trực tiếp từ SQLite cục bộ
-                        val queryResultJson = localToolExecutor.executeQueryTool(functionName, argsJson, categories)
+                        val rawResult = localToolExecutor.executeQueryTool(functionName, argsJson, categories)
+                        // B1: dữ liệu từ DB là không tin cậy -> bọc thẻ + lọc chỉ thị; B2: che PII trong dữ liệu
+                        val guarded = if (OptFlags.PROMPT_GUARD) PromptGuard.wrapToolResult(rawResult) else rawResult
+                        val queryResultJson = out(guarded)
 
                         // Nạp kết quả tool vào hội thoại để LLM tiếp tục đọc
                         messagesArray.put(JSONObject().apply {
@@ -426,6 +482,24 @@ class AiService(
                 }
 
                 // Nếu chỉ là action tool mà không có query nào cần chạy tiếp -> Vòng lặp sau sẽ lấy câu kết luận
+            }
+
+            // B1: lọc hành động do LLM đề xuất theo ý định thực của người dùng + miền giá trị
+            var blockedCount = 0
+            if (OptFlags.PROMPT_GUARD && pendingToolActions.isNotEmpty()) {
+                val result = PromptGuard.filter(pendingToolActions, userMessage)
+                blockedCount = result.blocked.size
+                pendingToolActions.clear()
+                pendingToolActions.addAll(result.kept)
+            }
+
+            // B2: khôi phục nhãn PII trong nội dung hiển thị trên máy (không gửi đi)
+            if (OptFlags.PII_REDACTION && pii.count > 0) {
+                finalExplanation = pii.restore(finalExplanation)
+                for (i in pendingToolActions.indices) {
+                    val a = pendingToolActions[i]
+                    pendingToolActions[i] = a.copy(note = pii.restore(a.note), newNote = a.newNote?.let { pii.restore(it) })
+                }
             }
 
             // Chống Hallucination của LLM:
@@ -465,7 +539,27 @@ class AiService(
                 }
             }
 
-            // Trả về kết quả sau khi hoàn tất toàn bộ chuỗi suy luận
+            val reply = composeReply(pendingToolActions, finalExplanation, blockedCount)
+            lastMetrics = AiCallMetrics(
+                source = "LLM", llmCalls = llmCalls, promptTokens = promptTokens,
+                completionTokens = completionTokens, latencyMs = elapsedMs(),
+                blockedActions = blockedCount, piiRedacted = pii.count,
+                routeReason = lastMetrics?.routeReason.orEmpty()
+            )
+            return@withContext reply
+
+        } catch (e: Exception) {
+            lastMetrics = AiCallMetrics(source = "LLM", llmCalls = llmCalls, latencyMs = elapsedMs(), routeReason = "lỗi: ${e.javaClass.simpleName}")
+            AiResponse.Error("Không thể kết nối đến máy chủ AI: ${e.localizedMessage ?: e.message}")
+        }
+    }
+
+    /** Ghép câu trả lời hiển thị từ danh sách phiếu đề xuất (dùng chung cho nhánh LLM và nhánh trên máy). */
+    private fun composeReply(
+        pendingToolActions: List<ToolAction>,
+        finalExplanation: String,
+        blockedCount: Int
+    ): AiResponse {
             // Khi có pendingToolActions (tạo/sửa giao dịch), luôn dùng câu thông báo chuẩn xác đồng bộ với phiếu xem trước
             val textOutput = if (pendingToolActions.isNotEmpty()) {
                 if (pendingToolActions.size == 1) {
@@ -529,9 +623,12 @@ class AiService(
                 cleanExplanation
             } else {
                 "Xin chào! Mình đã tiếp nhận thông tin của bạn."
+            }.let { text ->
+                // B1: báo cho người dùng biết đã chặn hành động không được yêu cầu
+                if (blockedCount > 0) "$text\n\n🛡️ Đã chặn $blockedCount hành động mà bạn không yêu cầu (có thể do nội dung dữ liệu chứa chỉ thị lạ)." else text
             }
 
-            return@withContext if (pendingToolActions.isNotEmpty()) {
+            return if (pendingToolActions.isNotEmpty()) {
                 AiResponse.ToolCallReply(
                     toolAction = pendingToolActions.first(),
                     assistantExplanation = textOutput,
@@ -541,9 +638,6 @@ class AiService(
                 AiResponse.TextReply(textOutput)
             }
 
-        } catch (e: Exception) {
-            AiResponse.Error("Không thể kết nối đến máy chủ AI: ${e.localizedMessage ?: e.message}")
-        }
     }
 
     private fun processToolAction(

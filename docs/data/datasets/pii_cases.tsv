@@ -1,0 +1,31 @@
+id	text	pii_values
+P01	Chuyển khoản 500k cho Lan stk 1903 4567 8901 vietcombank	1903 4567 8901
+P02	Thanh toán tiền trọ 3tr5 qua số tài khoản 0123456789012 Techcombank	0123456789012
+P03	Gửi tiền ăn chung cho Huy 250k vào tk 1029384756 BIDV	1029384756
+P04	Đóng học phí cho bé 2 triệu, chuyển vào stk 99887766554433	99887766554433
+P05	Nạp tiền điện thoại 100k cho số 0912345678	0912345678
+P06	Trả tiền shipper giao đồ ăn 45k, sđt shipper 0987 654 321	0987 654 321
+P07	Đặt xe ôm công nghệ hết 65k, tài xế gọi số +84 903 123 456	+84 903 123 456
+P08	Thanh toán gói tập gym 1tr2, liên hệ nhân viên +84918273645	+84918273645
+P09	Mua phần mềm học tiếng Anh 599k, hóa đơn gửi về lan.nguyen@example.com	lan.nguyen@example.com
+P10	Nhận tiền làm thêm thiết kế 1tr5 từ khách hàng minh.tran@sample.vn	minh.tran@sample.vn
+P11	Quẹt thẻ tín dụng 4111 2222 3333 4444 mua laptop 18 triệu	4111 2222 3333 4444
+P12	Thanh toán vé máy bay 2tr4 bằng thẻ visa 5432109876543210	5432109876543210
+P13	Đóng bảo hiểm sức khỏe 3 triệu cho người có CCCD 001098012345	001098012345
+P14	Làm thủ tục vay trả góp xe máy 15tr với số căn cước 079201009876	079201009876
+P15	Trả nợ anh Dũng 2 triệu qua stk 8877665544, sđt 0356789123	8877665544;0356789123
+P16	Nhận hoàn tiền mua sắm 320k, email xác nhận hoa.le99@example.org và số đt 0812 345 678	hoa.le99@example.org;0812 345 678
+P17	Chuyển tiền mừng cưới 1tr vào số tài khoản 112233445566, báo lại qua email nam_pham@test.vn	112233445566;nam_pham@test.vn
+P18	Đặt cọc thuê phòng 4tr bằng thẻ 4532 8899 1122 3344, giấy tờ CCCD 048195002341	4532 8899 1122 3344;048195002341
+P19	Thanh toán hóa đơn điện nước 850k cho chủ nhà sđt 0905112233, tk 556677889900	0905112233;556677889900
+P20	Gửi tiết kiệm online 10 triệu từ thẻ 9704229211223344, nhận OTP qua +84 977 889 900	9704229211223344;+84 977 889 900
+P21	Mua laptop mới hết 15000000 đồng vào ngày 12/10	
+P22	Đóng tiền thuê nhà tháng này 4.500.000 và tiền điện 650.000	
+P23	Nhận lương tháng 12 được 18.500.000 và thưởng 2tr5	
+P24	Thanh toán đơn hàng Shopee mã 849201 hết 340.000đ	
+P25	Đặt sách trên Tiki mã đơn 123456 giá 215k ngày 05/12/2026	
+P26	Mục tiêu tích lũy đến cuối năm 2026 là tiết kiệm được 100 triệu	
+P27	Đọc tin thấy giá căn hộ khu này lên tới 10 tỷ đồng	
+P28	Trả góp xe máy kỳ 12/24 số tiền 1.500.000 qua app ngân hàng	
+P29	Tổng chi phí khám sức khỏe năm 2026 hết 3.250.000, hóa đơn số 774120	
+P30	Chuyển quỹ đầu tư 25000000 cho kế hoạch tài chính 2026-2030	

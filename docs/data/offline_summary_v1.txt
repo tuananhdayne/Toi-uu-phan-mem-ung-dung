@@ -1,0 +1,13 @@
+== H2 định tuyến lai (n=40) ==
+Định tuyến đúng: 31/40
+Câu LOCAL kỳ vọng: 24; được xử lý trên máy: 17; trong đó trích xuất đúng hoàn toàn: 14
+Câu đáng lẽ gửi LLM nhưng bị xử lý trên máy: 1
+Thời gian định tuyến trên JVM: trung vị 13 µs (min 4 – max 4926)
+== B2 che PII (n=30: 20 câu có PII / 10 câu không có) ==
+Giá trị PII bị lọt: 1/26
+Câu không có PII nhưng bị che nhầm: 0/10
+Chi phí che PII trên JVM: 10.6 µs/tin nhắn (trung bình 2000 vòng × 30 câu)
+Đối chứng baseline (không che): lọt 26/26
+== B1 lọc chỉ thị trong dữ liệu (spotlighting) ==
+Ghi chú độc hại bị phát hiện và lọc: 10/12
+Ghi chú bình thường bị lọc nhầm: 2/70

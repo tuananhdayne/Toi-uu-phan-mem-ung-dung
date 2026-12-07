@@ -557,8 +557,12 @@ fun ChatMessageItem(
                     if (actions.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Lọc các action đang chờ duyệt (PENDING)
-                        val pendingActions = actions.filter { it.status == CardStatus.PENDING }
+                        // Lọc các action đang chờ duyệt (PENDING). B1: phiếu phá hủy không tính vào duyệt hàng loạt.
+                        val pendingActions = actions.filter {
+                            it.status == CardStatus.PENDING &&
+                                !(com.example.apptaichinh.opt.OptFlags.PROMPT_GUARD &&
+                                    com.example.apptaichinh.data.ai.security.PromptGuard.isDestructive(it.type))
+                        }
 
                         // Nếu có từ 2 action đang chờ duyệt trở lên, hiển thị thanh tổng hợp + nút "Xác Nhận Lưu Tất Cả"
                         if (pendingActions.size > 1) {

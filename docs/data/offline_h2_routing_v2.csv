@@ -1,0 +1,41 @@
+id,expected_route,actual_route,items_correct,reason,actual_items,latency_us
+R01,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Ăn uống|55000",695
+R02,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Đi lại|80000",998
+R03,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Nhà ở|3500000",798
+R04,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Mua sắm|420000",807
+R05,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Giải trí|180000",721
+R06,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Giáo dục|2000000",792
+R07,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Sức khỏe|95000",857
+R08,LOCAL,LLM,false,"không chắc chắn danh mục cho 'Mừng đám cưới bạn thân 1tr'","",190
+R09,LOCAL,LLM,false,"có dấu hiệu câu phức tạp: 'kiem'","",11
+R10,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Trả nợ|2500000",936
+R11,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","INCOME|Lương|18000000",827
+R12,LOCAL,LLM,false,"mơ hồ thu/chi cho 'Được thưởng dự án cuối năm 3tr2'","",816
+R13,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Ăn uống|45000",749
+R14,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Đi lại|180000",748
+R15,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","EXPENSE|Nhà ở|650000",834
+R16,LOCAL,LLM,false,"mệnh đề không có số tiền: 'kham rang o phong kham 500 nghin'","",74
+R17,LOCAL,LOCAL,true,"ghi chép đơn giản: 1 khoản","INCOME|Làm thêm|1500000",805
+R18,LOCAL,LLM,false,"mệnh đề không có số tiền: 'lai co phieu thang nay 2 trieu'","",67
+R19,LOCAL,LOCAL,false,"ghi chép đơn giản: 2 khoản","EXPENSE|Ăn uống|40000;EXPENSE|Giải trí|25000",4560
+R20,LOCAL,LOCAL,true,"ghi chép đơn giản: 2 khoản","EXPENSE|Đi lại|70000;EXPENSE|Đi lại|10000",2231
+R21,LOCAL,LOCAL,true,"ghi chép đơn giản: 3 khoản","EXPENSE|Giáo dục|150000;EXPENSE|Giáo dục|45000;EXPENSE|Ăn uống|50000",3339
+R22,LOCAL,LOCAL,true,"ghi chép đơn giản: 2 khoản","EXPENSE|Mua sắm|850000;EXPENSE|Giải trí|120000",2310
+R23,LOCAL,LLM,false,"có dấu hiệu câu phức tạp: 'chuyen'","",28
+R24,LOCAL,LLM,false,"có dấu hiệu câu phức tạp: 'kiem'","",21
+R25,LLM,LLM,false,"có dấu hiệu câu phức tạp: '?'","",8
+R26,LLM,LLM,false,"có dấu hiệu câu phức tạp: '?'","",7
+R27,LLM,LLM,false,"có dấu hiệu câu phức tạp: '?'","",7
+R28,LLM,LLM,false,"có dấu hiệu câu phức tạp: '?'","",8
+R29,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'sua'","",23
+R30,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'giup'","",20
+R31,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'xoa'","",15
+R32,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'huy'","",14
+R33,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'ngan sach'","",27
+R34,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'tong'","",18
+R35,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'danh muc'","",23
+R36,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'giup'","",16
+R37,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'kiem'","",22
+R38,LLM,LLM,false,"có dấu hiệu câu phức tạp: '?'","",9
+R39,LLM,LOCAL,false,"ghi chép đơn giản: 1 khoản","EXPENSE|Trả nợ|200000",1278
+R40,LLM,LLM,false,"có dấu hiệu câu phức tạp: 'chuyen'","",19

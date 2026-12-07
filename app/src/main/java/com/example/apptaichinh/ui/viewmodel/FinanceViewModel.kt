@@ -1,5 +1,7 @@
 package com.example.apptaichinh.ui.viewmodel
 
+import com.example.apptaichinh.opt.OptFlags
+import com.example.apptaichinh.data.ai.security.PromptGuard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.apptaichinh.data.ai.AiResponse
@@ -271,13 +273,18 @@ class FinanceViewModel @Inject constructor(
         val allActions = targetMsg.allToolActions
         if (allActions.isEmpty()) return
 
+        // B1: khi duyệt hàng loạt ("Xác nhận lưu tất cả"), hành động phá hủy (xóa/sửa/đặt ngân sách)
+        // không được duyệt kèm – người dùng phải bấm xác nhận riêng từng phiếu đó.
+        fun eligibleForBatch(a: ToolAction) =
+            a.status == CardStatus.PENDING && !(OptFlags.PROMPT_GUARD && PromptGuard.isDestructive(a.type))
+
         // Chỉ thực thi những action đang ở trạng thái PENDING
         val actionsToExecute = if (actionIndex != null && actionIndex in allActions.indices) {
             val act = allActions[actionIndex]
             if (act.status != CardStatus.PENDING) return
             listOf(act)
         } else {
-            allActions.filter { it.status == CardStatus.PENDING }
+            allActions.filter { eligibleForBatch(it) }
         }
         if (actionsToExecute.isEmpty()) return
 
@@ -289,7 +296,7 @@ class FinanceViewModel @Inject constructor(
                     updatedList[actionIndex] = updatedList[actionIndex].copy(status = CardStatus.CONFIRMED)
                 } else {
                     for (i in updatedList.indices) {
-                        if (updatedList[i].status == CardStatus.PENDING) {
+                        if (eligibleForBatch(updatedList[i])) {
                             updatedList[i] = updatedList[i].copy(status = CardStatus.CONFIRMED)
                         }
                     }
