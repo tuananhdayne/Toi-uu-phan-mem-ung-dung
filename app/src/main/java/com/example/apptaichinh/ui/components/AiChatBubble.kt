@@ -1,5 +1,8 @@
 package com.example.apptaichinh.ui.components
 
+import com.example.apptaichinh.opt.OptFlags
+import androidx.compose.ui.graphics.graphicsLayer
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -120,16 +123,20 @@ fun AiChatBubble(
     }
 
     // Hiệu ứng nhịp thở ánh sáng khi ở trạng thái nghỉ
-    val infiniteTransition = rememberInfiniteTransition(label = "bubblePulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
-    )
+    // H3: bản tối ưu chỉ "thở" khi AI đang suy nghĩ; lúc rảnh không tạo animation vô hạn.
+    val pulseState: androidx.compose.runtime.State<Float> = if (!OptFlags.COMPOSE_TUNING || isThinking) {
+        val infiniteTransition = rememberInfiniteTransition(label = "bubblePulse")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.05f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulseScale"
+        )
+    } else StaticFloat.ONE
+    val pulseScale by pulseState
 
     // Phóng to nhẹ và tăng độ nổi khi đang chạm giữ/kéo
     val dragScale by animateFloatAsState(
@@ -146,7 +153,17 @@ fun AiChatBubble(
         modifier = modifier
             .width(compWidthDp)
             .offset { IntOffset(animX.value.roundToInt(), animY.value.roundToInt()) }
-            .scale(if (isDragging) dragScale else pulseScale)
+            .then(
+                if (OptFlags.COMPOSE_TUNING) {
+                    // Đọc giá trị animation ở pha vẽ (graphicsLayer) => không recompose bong bóng mỗi khung hình
+                    Modifier.graphicsLayer {
+                        val sc = if (isDragging) dragScale else pulseScale
+                        scaleX = sc; scaleY = sc
+                    }
+                } else {
+                    Modifier.scale(if (isDragging) dragScale else pulseScale)
+                }
+            )
             .pointerInput(widthPx, heightPx) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)

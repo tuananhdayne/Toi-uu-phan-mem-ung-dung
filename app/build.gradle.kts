@@ -15,6 +15,9 @@ plugins {
   alias(libs.plugins.ksp)
 }
 
+// Ablation: tat tung ky thuat cua ban optimized, VD ./gradlew assembleOptimizedRelease -Popt.compose=false
+fun optFlag(prop: String): String = (project.findProperty(prop) as String?)?.toBoolean()?.toString() ?: "true"
+
 android {
     namespace = "com.example.apptaichinh"
     compileSdk = 36
@@ -55,11 +58,11 @@ android {
             versionNameSuffix = "-opt"
             resValue("string", "app_name", "Tài chính – Opt")
             buildConfigField("boolean", "OPTIMIZED", "true")
-            buildConfigField("boolean", "OPT_HYBRID_ROUTING", "true")
-            buildConfigField("boolean", "OPT_COMPOSE_TUNING", "true")
-            buildConfigField("boolean", "OPT_PROMPT_GUARD", "true")
-            buildConfigField("boolean", "OPT_PII_REDACTION", "true")
-            buildConfigField("boolean", "OPT_ENCRYPTED_DB", "true")
+            buildConfigField("boolean", "OPT_HYBRID_ROUTING", optFlag("opt.hybrid"))
+            buildConfigField("boolean", "OPT_COMPOSE_TUNING", optFlag("opt.compose"))
+            buildConfigField("boolean", "OPT_PROMPT_GUARD", optFlag("opt.guard"))
+            buildConfigField("boolean", "OPT_PII_REDACTION", optFlag("opt.pii"))
+            buildConfigField("boolean", "OPT_ENCRYPTED_DB", optFlag("opt.db"))
             // B3: khong nhung bi mat vao APK; nguoi dung nhap key, luu trong CSDL da ma hoa
             buildConfigField("String", "AI_API_KEY", "\"\"")
             buildConfigField("String", "JEV_API_KEY", "\"\"")

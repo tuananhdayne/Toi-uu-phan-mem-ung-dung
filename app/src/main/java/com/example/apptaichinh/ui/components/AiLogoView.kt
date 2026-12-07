@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import com.example.apptaichinh.opt.OptFlags
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,46 +59,63 @@ fun AiLogoView(
     withGlow: Boolean = true,
     withBackground: Boolean = false
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "aiLogoTransition")
+    // H3 (OptFlags.COMPOSE_TUNING): logo xuất hiện ở thanh tiêu đề, MỌI tin nhắn của trợ lý và bong bóng nổi.
+    // Bản gốc chạy 3 animation vô hạn cho từng logo (kể cả animation xoay khi không suy nghĩ) => Choreographer
+    // phải vẽ khung hình liên tục dù màn hình đứng yên. Bản tối ưu chỉ tạo animation khi đang suy nghĩ,
+    // lúc rảnh vẽ tĩnh một lần (không còn khung hình thừa, không cấp phát Path/Brush mỗi khung).
+    val animate = !OptFlags.COMPOSE_TUNING || isThinking
+    val pulseState: State<Float>
+    val rotationState: State<Float>
+    val auraState: State<Float>
+    if (animate) {
+        val infiniteTransition = rememberInfiniteTransition(label = "aiLogoTransition")
 
-    // Nhịp thở scale nhẹ nhàng
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (isThinking) 1.10f else 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = if (isThinking) 700 else 1800,
-                easing = FastOutSlowInEasing
+        // Nhịp thở scale nhẹ nhàng
+        pulseState = infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = if (isThinking) 1.10f else 1.05f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = if (isThinking) 700 else 1800,
+                    easing = FastOutSlowInEasing
+                ),
+                repeatMode = RepeatMode.Reverse
             ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
-    )
+            label = "pulseScale"
+        )
 
-    // Xoay gradient khi đang suy nghĩ
-    val thinkingRotation by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "thinkingRotation"
-    )
-
-    // Độ rực rỡ của hào quang
-    val auraAlpha by infiniteTransition.animateFloat(
-        initialValue = if (isThinking) 0.6f else 0.35f,
-        targetValue = if (isThinking) 0.95f else 0.55f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = if (isThinking) 600 else 1600,
-                easing = FastOutSlowInEasing
+        // Xoay gradient khi đang suy nghĩ
+        rotationState = infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
             ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "auraAlpha"
-    )
+            label = "thinkingRotation"
+        )
+
+        // Độ rực rỡ của hào quang
+        auraState = infiniteTransition.animateFloat(
+            initialValue = if (isThinking) 0.6f else 0.35f,
+            targetValue = if (isThinking) 0.95f else 0.55f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(
+                    durationMillis = if (isThinking) 600 else 1600,
+                    easing = FastOutSlowInEasing
+                ),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "auraAlpha"
+        )
+    } else {
+        pulseState = StaticFloat.ONE
+        rotationState = StaticFloat.ZERO
+        auraState = StaticFloat.AURA
+    }
+    val pulseScale by pulseState
+    val thinkingRotation by rotationState
+    val auraAlpha by auraState
 
     val content = @Composable {
         Box(
@@ -278,4 +297,14 @@ private fun createAstroidStarPath(
 
     path.close()
     return path
+}
+
+/** Giá trị hằng cho logo tĩnh (không tạo đối tượng snapshot/animation). */
+internal class StaticFloat(override val value: Float) : State<Float> {
+    companion object {
+        val ONE = StaticFloat(1f)
+        val ZERO = StaticFloat(0f)
+        val AURA = StaticFloat(0.45f)
+        val GAUGE = StaticFloat(0.7f)
+    }
 }

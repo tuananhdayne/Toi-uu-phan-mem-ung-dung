@@ -1,5 +1,7 @@
 package com.example.apptaichinh.ui.components
 
+import com.example.apptaichinh.opt.OptFlags
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -94,16 +96,20 @@ fun OverallBudgetCard(
         else -> NeonEmerald
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "gaugePulse")
-    val pulseGlow by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseGlow"
-    )
+    // H3: bản tối ưu chỉ nhấp nháy khi vượt ngân sách (tín hiệu cảnh báo); bình thường vẽ tĩnh.
+    val pulseState: androidx.compose.runtime.State<Float> = if (!OptFlags.COMPOSE_TUNING || budget.isOverBudget) {
+        val infiniteTransition = rememberInfiniteTransition(label = "gaugePulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0.4f,
+            targetValue = 0.85f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1500, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "pulseGlow"
+        )
+    } else StaticFloat.GAUGE
+    val pulseGlow by pulseState
 
     NeumorphicGlassCard(
         modifier = modifier.fillMaxWidth(),
