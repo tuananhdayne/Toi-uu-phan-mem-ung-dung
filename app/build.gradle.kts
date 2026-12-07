@@ -24,6 +24,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "AI_API_KEY", localProp("AI_API_KEY"))
         buildConfigField("String", "JEV_API_KEY", localProp("JEV_API_KEY"))
@@ -87,6 +88,11 @@ android {
       buildConfig = true
       resValues = true
       shaders = false
+    }
+
+    // Bo du lieu danh gia dung chung cho test online tren thiet bi
+    sourceSets {
+        getByName("androidTest").assets.srcDir("../docs/data/datasets")
     }
 
     packaging {
