@@ -1,0 +1,15 @@
+# head=47b2339 device=PKB110 sha_full=b599803a3cfd0dfb sha_nocompose=bdca0e769ed4b9b9 khoi=3 lan=2 W=10s date=2026-12-07T14:50:35+07:00 truoc: pin=level:% nhiet_do=33.7C
+block,variant,run,frames,cpu_ms
+1,nocompose,1,611,3120
+1,nocompose,2,612,3060
+1,full,1,0,10
+1,full,2,0,0
+2,full,1,0,0
+2,full,2,0,10
+2,nocompose,1,612,3070
+2,nocompose,2,611,3120
+3,nocompose,1,610,2390
+3,nocompose,2,610,2320
+3,full,1,0,0
+3,full,2,0,0
+# sau: pin=level:% nhiet_do=34.3C

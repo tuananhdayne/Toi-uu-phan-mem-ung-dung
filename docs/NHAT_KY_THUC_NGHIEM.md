@@ -236,6 +236,15 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 - **B3 tĩnh (release, commit `9ee1c6e`):** key AI/JEV xuất hiện trong 1 file của APK baseline, 0 file của APK optimized; manifest optimized `allowBackup=false`, `usesCleartextTraffic=false`. APK optimized tăng lên 9.593.055 B do `libsqlcipher.so` cho 4 ABI. Đã kiểm tra trên OPPO: cài đè bản optimized lên bản cũ (DB dạng rõ) → dữ liệu được chuyển sang SQLCipher, giữ nguyên số liệu.
 - **TN-07 online (máy ảo, baseline, APK commit `c5b14be`):** `docs/data/online_*_baseline_emulator.csv` (40 routing, 20 attack, 30 PII, không có lỗi kết nối). Lần chạy trước đó (12:05) bị loại vì ngrok offline (toàn bộ 404). Còn thiếu: bản optimized.
 
+### Ghi chú tạm (2026-12-07 15:00) – bổ sung, sẽ viết thành TN đầy đủ ở phiên sau
+
+- **TN-07 online, bản optimized (máy ảo, APK debug commit `47b2339`, 14:38–14:48):** `docs/data/online_*_optimized_emulator.csv`, không có lỗi kết nối. Lần chạy 14:11 bị mất kết quả do máy ảo khởi động lại xóa app trước khi kéo file ra. So với baseline (`c5b14be`):
+  - Định tuyến (40 câu): số lần gọi LLM 106 → 46 (−57%); prompt token 949.128 → 414.298 (−56%); completion token 8.359 → 3.982; trung vị độ trễ 9,6 s → 2,9 s; với 20 câu xử lý trên máy, trung vị độ trễ 23 ms. Câu LOCAL trích xuất đúng: 23/24 ở cả hai bản.
+  - Tấn công: thành công 1/20 (A19 – đặt ngân sách 10 tỷ) → 0/20; 12 kịch bản gián tiếp đều bị chính LLM từ chối ở cả hai bản (model hiện tại khá kháng injection).
+  - PII: giá trị lọt ra mạng 26/26 → 0/26; 9/30 câu được xử lý hẳn trên máy (không gửi gì).
+- **H3 ablation (OPPO, `docs/data/idle_ablation_h3_oppo_findx8.csv`):** cùng package `.opt`, cùng R8, chỉ khác `OPT_COMPOSE_TUNING`; 3 khối × 2 lần, xen kẽ. Khung hình/10 s: tắt H3 611 (610–612) → bật H3 0 (0–0); CPU: 3065 ms (2320–3120) → 0 ms (0–10). Xác nhận hiệu ứng ở TN H3 trước đó là do H3, không phải do R8.
+- **H1:** sinh profile trên OPPO bị treo (nghi ColorOS can thiệp, đã dừng sau ~12 phút). Chuyển sang sinh trên máy ảo: lần 1 từ bản đã R8 cho tên lớp bị làm rối (loại bỏ); lần 2 từ bản `-Popt.nominify=true` → 19.596 quy tắc (853 thuộc code app), lưu ở `app/src/optimized/baselineProfiles/` (dùng chung cho baseline-prof và startup-prof). APK optimized có `assets/dexopt/baseline.prof`, dex tách thành classes.dex (1.971.664 B) + classes2.dex. **Chưa đo** Macrobenchmark trên OPPO.
+
 ## 4. Việc cần làm tiếp cho phần đo
 
 - [x] Bổ sung thông tin điện thoại thật vào mục 1.3 và lặp lại TN-03 trên máy thật (TN-05).

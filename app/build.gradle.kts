@@ -84,8 +84,10 @@ android {
     // H1: chi ban optimized bat R8 (thu gon + toi uu + lam roi ma) va thu gon tai nguyen.
     androidComponents {
         beforeVariants(selector().withFlavor("mode" to "optimized").withBuildType("release")) {
-            it.isMinifyEnabled = true
-            it.shrinkResources = true
+            // -Popt.nominify=true: ban khong R8 chi de sinh Baseline Profile voi ten lop goc
+            val noMinify = (project.findProperty("opt.nominify") as String?)?.toBoolean() ?: false
+            it.isMinifyEnabled = !noMinify
+            it.shrinkResources = !noMinify
         }
     }
     compileOptions {
