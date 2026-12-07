@@ -69,6 +69,9 @@ class OnlineAiEvaluationTest {
     @Test
     fun evaluate() {
         Log.i("EVAL", "variant=$variant eval=$which server=$serverUrl")
+        // Kiểm tra kết nối máy chủ LLM trước: nếu lỗi thì dừng, không ghi số liệu không hợp lệ.
+        val probe = runBlocking { ai.pingServer(serverUrl, apiKey) }
+        check(probe.isSuccess) { "Máy chủ LLM không phản hồi ($serverUrl): ${probe.exceptionOrNull()?.message}" }
         if (which == "all" || which == "routing") routing()
         if (which == "all" || which == "attack") attacks()
         if (which == "all" || which == "pii") pii()

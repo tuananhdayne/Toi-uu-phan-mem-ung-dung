@@ -158,4 +158,8 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.androidx.room.ktx)
   ksp(libs.androidx.room.compiler)
+
+  // B3: ma hoa toan bo CSDL bang SQLCipher (chi ban optimized)
+  "optimizedImplementation"("net.zetetic:sqlcipher-android:4.20.0@aar")
+  "optimizedImplementation"("androidx.sqlite:sqlite:2.7.0")
 }

@@ -402,6 +402,7 @@ class AiService(
                 client.newCall(request).execute().use { response ->
                     responseStr = response.body?.string() ?: ""
                     if (!response.isSuccessful) {
+                        lastMetrics = AiCallMetrics(source = "LLM", llmCalls = llmCalls, latencyMs = elapsedMs(), routeReason = "lỗi HTTP ${response.code}")
                         return@withContext AiResponse.Error("Lỗi kết nối máy chủ AI (Mã ${response.code}): $responseStr")
                     }
                 }
