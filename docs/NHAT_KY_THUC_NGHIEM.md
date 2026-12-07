@@ -54,6 +54,23 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 | Màn hình | 1080 × 2400, 420 dpi |
 | Lệnh khởi động | `emulator -avd Pixel_8 -no-snapshot-save -no-boot-anim -gpu auto` |
 
+**THIẾT BỊ B – Điện thoại thật OPPO Find X8** (dùng từ TN-05)
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Tên thương mại / model | OPPO Find X8 (`ro.vendor.oplus.market.name`) / `PKB110`, device `OP5A3DL1` |
+| SoC | MediaTek `MT6991` (`ro.soc.model`), 8 nhân, xung tối đa các cụm: 2,4 / 3,3 / 3,626 GHz |
+| RAM | MemTotal 11.651.444 kB |
+| Android / API | 17 / 37, ColorOS `V17.0.0`, bản `PKB110_17.0.0.120(CN01)` |
+| Bản vá bảo mật | 2026-09-01 |
+| Build fingerprint | `OPPO/PKB110/OP5A3DL1:17/CP2A.260605.016/V.239ff1d_2a7f44_288ed6:user/release-keys` |
+| ABI / page size | arm64-v8a / 4096 byte |
+| Màn hình | 1256 × 2760, 560 dpi |
+| Kết nối | USB (adb serial `69UW5H7LVCVWGMWG`), máy đang cấp nguồn qua USB |
+| Hệ số animation | `window_animation_scale = 1.0` (mặc định) |
+
+> Cài đặt qua `adb install` trên ColorOS phải xác nhận trên máy (“Unverified app”, do APK ký bằng khóa debug). Bản gốc `com.example.apptaichinh` (app cũ của tác giả) cũng đang có trên máy, không ảnh hưởng đến 2 bản thử nghiệm vì khác `applicationId`.
+
 > **Lưu ý:** image có Google Play là bản `user`, **không hỗ trợ `adb root`**. Muốn demo kéo file DB (B3) cần dùng image `google_apis` (không Play) hoặc `run-as` trên bản debuggable.
 >
 > Máy ảo chạy trên CPU của host nên **thời gian đo không đại diện cho điện thoại thật**. Phần đo chính thức sẽ thực hiện trên điện thoại thật (sẽ bổ sung thông tin vào mục 1.3 khi có).
@@ -76,6 +93,7 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 | `d49fc1b` | Nhập mã nguồn app Tài Chính Cá Nhân làm cơ sở (không kèm lịch sử, đã gỡ API key) |
 | `500f8ba` | Tách 2 flavor `baseline` / `optimized`, thêm `OptFlags`, bật R8 cho optimized, đọc key từ `local.properties` |
 | `772489c` | Đổi model mặc định sang `ag/gemini-4-hydrogen-medium`, README có ảnh màn hình |
+| `2988aba` | Thêm nhật ký thực nghiệm, script đo cold start, dữ liệu TN-03 (không đổi mã ứng dụng) |
 
 ---
 
@@ -150,10 +168,31 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
   - Kết quả: app hiện phiếu “Chi tiêu mới: 45.000 đ, Danh mục Ăn uống, Ghi chú Ăn trưa” (ảnh `docs/screenshots/02_tro_ly_ai.png`). App không bị crash sau khi qua R8.
 - **Giới hạn:** app có cơ chế tự xử lý dự phòng bằng parser trên máy, nên lần thử này **chưa xác định được** câu trả lời đến từ LLM hay từ parser. Sẽ thêm log nguồn xử lý khi làm H2.
 
+### TN-05 – Cold start trên điện thoại thật: ảnh hưởng của riêng R8
+
+- **Ngày:** 2026-12-07, bắt đầu 11:42 (UTC+7)
+- **Mục đích:** lặp lại TN-03 trên thiết bị thật để có số liệu đại diện hơn máy ảo.
+- **Commit mã nguồn của APK:** `772489c`. Đây chính là 2 file APK của TN-01: SHA-256 của APK đọc trên máy (`6cf12206695ef431` cho baseline, `63b4690500bcb782` cho optimized) khớp với file trên host.
+  - *Đính chính:* dòng đầu của file CSV ghi `commit=2988aba`. Đó là HEAD của repo lúc chạy script, không phải commit build APK. Commit `2988aba` chỉ thêm tài liệu, không đổi mã ứng dụng. Từ sau mục này, script đã được sửa để ghi kèm SHA-256 của APK đang cài.
+- **Thiết bị:** THIẾT BỊ B (OPPO Find X8, Android 17).
+- **Điều kiện:** pin 47%, nhiệt độ pin 36,9–37,0 °C, cấp nguồn qua USB; màn hình được giữ sáng bằng `svc power stayon usb` trong lúc đo (đã trả về giá trị gốc `0` sau khi đo). Trạng thái ART của cả hai bản: `status=verify`.
+- **Cách làm:** giống TN-03 (`scripts/measure_cold_start.sh 10`: 1 lượt làm nóng, 10 lượt mỗi bản, xen kẽ thứ tự).
+- **Dữ liệu thô:** `docs/data/cold_start_r8_oppo_findx8.csv`
+- **Kết quả:**
+
+| Bản | n | Trung vị (ms) | Nhỏ nhất – lớn nhất (ms) |
+|---|---:|---:|---:|
+| baseline | 10 | 278,5 | 264 – 315 |
+| optimized | 10 | 234,5 | 225 – 238 |
+
+- **Nhận xét:** trung vị giảm 44 ms (**−15,8%**). Khoảng giá trị của hai bản **không chồng nhau** (lớn nhất của optimized là 238 ms, nhỏ hơn nhỏ nhất của baseline là 264 ms). Bản optimized cũng ổn định hơn (dao động 13 ms so với 51 ms).
+- **So với TN-03:** trên máy ảo, R8 không tạo khác biệt rõ; trên máy thật thì có. Một cách giải thích có thể là trên máy ảo, thời gian khởi động bị chi phối bởi chi phí giả lập, nên phần tiết kiệm nhờ dex nhỏ hơn (TN-01: dex giảm 94%) bị lấn át. Giả thuyết này chưa được kiểm chứng.
+- **Giới hạn:** pin chỉ 47% (thấp hơn mức >80% dự kiến trong phương pháp đo); `am start -W` chỉ đo TTID; 10 lượt mỗi bản; chưa có Baseline Profile. Lần đo chính thức của H1 sẽ dùng Macrobenchmark.
+
 ---
 
 ## 4. Việc cần làm tiếp cho phần đo
 
-- [ ] Bổ sung thông tin điện thoại thật vào mục 1.3 và lặp lại TN-03 trên máy thật.
+- [x] Bổ sung thông tin điện thoại thật vào mục 1.3 và lặp lại TN-03 trên máy thật (TN-05).
 - [ ] H1: thêm module Macrobenchmark, sinh Baseline Profile và Startup Profile, đo lại cold start.
 - [ ] H2: thêm log nguồn xử lý (parser hay LLM), số token và độ trễ cho mỗi câu.

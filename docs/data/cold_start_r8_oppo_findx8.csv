@@ -1,0 +1,22 @@
+# commit=2988aba device=PKB110 / Android 17 runs=10 date=2026-12-07T11:42:29+07:00
+run,order,variant,total_time_ms
+1,base_first,baseline,279
+1,base_first,optimized,235
+2,opt_first,optimized,234
+2,opt_first,baseline,288
+3,base_first,baseline,276
+3,base_first,optimized,232
+4,opt_first,optimized,238
+4,opt_first,baseline,281
+5,base_first,baseline,272
+5,base_first,optimized,231
+6,opt_first,optimized,236
+6,opt_first,baseline,267
+7,base_first,baseline,315
+7,base_first,optimized,238
+8,opt_first,optimized,225
+8,opt_first,baseline,278
+9,base_first,baseline,264
+9,base_first,optimized,229
+10,opt_first,optimized,237
+10,opt_first,baseline,289

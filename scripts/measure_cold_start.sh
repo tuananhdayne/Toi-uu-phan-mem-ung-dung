@@ -19,7 +19,10 @@ launch() { # $1=package -> in TotalTime
   sleep 2
 }
 
-echo "# commit=$COMMIT device=$DEVICE runs=$N date=$(date -Iseconds)" > "$OUT"
+# SHA-256 cua APK dang cai tren may: xac dinh chinh xac ban build duoc do
+# (HEAD cua repo co the khac commit da build APK).
+apk_sha() { local path; path=$(adb shell pm path "$1" | tr -d '\r' | sed 's/package://'); adb shell sha256sum "$path" | cut -c1-16; }
+echo "# head=$COMMIT device=$DEVICE runs=$N date=$(date -Iseconds) apk_sha_base=$(apk_sha $BASE) apk_sha_opt=$(apk_sha $OPT)" > "$OUT"
 echo "run,order,variant,total_time_ms" >> "$OUT"
 launch $BASE >/dev/null; launch $OPT >/dev/null   # lam nong
 for i in $(seq 1 "$N"); do

@@ -36,6 +36,7 @@ Dự án dùng chung một mã nguồn nhưng tách 2 `productFlavors` để cà
 | **Tối ưu build (R8)** | Không bật R8 | Bật R8 + `shrinkResources` |
 | **Dung lượng APK release** (TN-01, commit `772489c`) | **13.743.147 byte (~13,1 MiB)** | **1.849.142 byte (~1,8 MiB)**, −86,5% |
 | **Cold start sơ bộ** (TN-03, máy ảo Pixel 8, n=10) | 2576 ms (2521–2817) | 2529,5 ms (2439–2659), chưa khác biệt rõ |
+| **Cold start** (TN-05, OPPO Find X8 thật, n=10) | 278,5 ms (264–315) | **234,5 ms (225–238), −15,8%** |
 
 ## 6 kỹ thuật
 
