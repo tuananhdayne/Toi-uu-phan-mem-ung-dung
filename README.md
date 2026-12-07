@@ -34,11 +34,14 @@ Dự án dùng chung một mã nguồn nhưng tách 2 `productFlavors` để cà
 | **`applicationId`** | `com.example.apptaichinh.base` | `com.example.apptaichinh.opt` |
 | **Tên ứng dụng** | `Tài chính – Base` | `Tài chính – Opt` |
 | **Tối ưu build (R8)** | Không bật R8 | Bật R8 + `shrinkResources` |
-| **Dung lượng APK release (đo sơ bộ)** | **14 MB** | **1,8 MB** *(cùng mã nguồn, chỉ khác R8)* |
+| **Dung lượng APK release** (TN-01, commit `772489c`) | **13.743.147 byte (~13,1 MiB)** | **1.849.142 byte (~1,8 MiB)**, −86,5% |
+| **Cold start sơ bộ** (TN-03, máy ảo Pixel 8, n=10) | 2576 ms (2521–2817) | 2529,5 ms (2439–2659), chưa khác biệt rõ |
 
 ## 6 kỹ thuật
 
 Chi tiết thiết kế, kịch bản kiểm chứng và phương pháp đo được mô tả tại [docs/KE_HOACH_TOI_UU.md](docs/KE_HOACH_TOI_UU.md).
+
+**Nhật ký thực nghiệm** (môi trường, thiết bị, commit, lệnh, số liệu thô của từng lần đo): [docs/NHAT_KY_THUC_NGHIEM.md](docs/NHAT_KY_THUC_NGHIEM.md). Dữ liệu thô trong [docs/data/](docs/data/), script đo trong [scripts/](scripts/).
 
 | Mã | Kỹ thuật | Trạng thái |
 | :--- | :--- | :--- |

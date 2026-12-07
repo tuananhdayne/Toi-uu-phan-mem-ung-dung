@@ -1,0 +1,22 @@
+# commit=772489c device=sdk_gphone16k_x86_64 / Android 17 runs=10 date=2026-12-07T11:24:18+07:00
+run,order,variant,total_time_ms
+1,base_first,baseline,2666
+1,base_first,optimized,2526
+2,opt_first,optimized,2659
+2,opt_first,baseline,2597
+3,base_first,baseline,2536
+3,base_first,optimized,2478
+4,opt_first,optimized,2439
+4,opt_first,baseline,2562
+5,base_first,baseline,2590
+5,base_first,optimized,2571
+6,opt_first,optimized,2460
+6,opt_first,baseline,2521
+7,base_first,baseline,2525
+7,base_first,optimized,2484
+8,opt_first,optimized,2655
+8,opt_first,baseline,2720
+9,base_first,baseline,2817
+9,base_first,optimized,2533
+10,opt_first,optimized,2565
+10,opt_first,baseline,2539
