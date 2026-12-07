@@ -1,3 +1,12 @@
+import java.util.Properties
+
+// Key doc tu local.properties (da nam trong .gitignore), KHONG ghi vao ma nguon.
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun localProp(name: String): String = "\"" + localProps.getProperty(name, "") + "\""
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
@@ -15,12 +24,56 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "AI_API_KEY", localProp("AI_API_KEY"))
+        buildConfigField("String", "JEV_API_KEY", localProp("JEV_API_KEY"))
+    }
+
+    // Hai phien ban build tu cung ma nguon de so sanh tren cung 1 thiet bi.
+    // Moi ky thuat toi uu duoc bat/tat bang mot co BuildConfig (doc qua OptFlags).
+    flavorDimensions += "mode"
+    productFlavors {
+        create("baseline") {
+            dimension = "mode"
+            applicationIdSuffix = ".base"
+            versionNameSuffix = "-base"
+            resValue("string", "app_name", "Tài chính – Base")
+            buildConfigField("boolean", "OPTIMIZED", "false")
+            buildConfigField("boolean", "OPT_HYBRID_ROUTING", "false")
+            buildConfigField("boolean", "OPT_COMPOSE_TUNING", "false")
+            buildConfigField("boolean", "OPT_PROMPT_GUARD", "false")
+            buildConfigField("boolean", "OPT_PII_REDACTION", "false")
+            buildConfigField("boolean", "OPT_ENCRYPTED_DB", "false")
+        }
+        create("optimized") {
+            dimension = "mode"
+            applicationIdSuffix = ".opt"
+            versionNameSuffix = "-opt"
+            resValue("string", "app_name", "Tài chính – Opt")
+            buildConfigField("boolean", "OPTIMIZED", "true")
+            buildConfigField("boolean", "OPT_HYBRID_ROUTING", "true")
+            buildConfigField("boolean", "OPT_COMPOSE_TUNING", "true")
+            buildConfigField("boolean", "OPT_PROMPT_GUARD", "true")
+            buildConfigField("boolean", "OPT_PII_REDACTION", "true")
+            buildConfigField("boolean", "OPT_ENCRYPTED_DB", "true")
+        }
     }
 
     buildTypes {
         release {
+            // Do an mon hoc: ky ban release bang khoa debug de cai truc tiep len may.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // H1: chi ban optimized bat R8 (thu gon + toi uu + lam roi ma) va thu gon tai nguyen.
+    androidComponents {
+        beforeVariants(selector().withFlavor("mode" to "optimized").withBuildType("release")) {
+            it.isMinifyEnabled = true
+            it.shrinkResources = true
         }
     }
     compileOptions {
@@ -30,7 +83,8 @@ android {
     buildFeatures {
       compose = true
       aidl = false
-      buildConfig = false
+      buildConfig = true
+      resValues = true
       shaders = false
     }
 

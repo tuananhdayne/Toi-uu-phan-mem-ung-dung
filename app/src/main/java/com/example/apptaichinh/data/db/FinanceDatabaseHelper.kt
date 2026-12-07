@@ -49,7 +49,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
         const val SETTING_AI_API_KEY = "ai_api_key"
         const val DEFAULT_AI_SERVER_URL = "https://chas-unshaped-jacalyn.ngrok-free.dev"
         const val DEFAULT_AI_MODEL = "ag/gemini-3.8-flash"
-        const val DEFAULT_AI_API_KEY = ""
+        val DEFAULT_AI_API_KEY: String = com.example.apptaichinh.BuildConfig.AI_API_KEY
 
         // JEV Guardrail Settings (TypeSafe AI SystemOne)
         const val SETTING_USE_JEV_GUARDRAIL = "use_jev_guardrail"
@@ -57,7 +57,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
         const val SETTING_JEV_MODEL = "jev_model"
         const val SETTING_JEV_ENDPOINT_URL = "jev_endpoint_url"
         const val DEFAULT_USE_JEV_GUARDRAIL = true
-        const val DEFAULT_JEV_API_KEY = ""
+        val DEFAULT_JEV_API_KEY: String = com.example.apptaichinh.BuildConfig.JEV_API_KEY
         const val DEFAULT_JEV_MODEL = "jev-latest"
         const val DEFAULT_JEV_ENDPOINT_URL = "https://api.typesafe.ai/v1/systemone"
 
