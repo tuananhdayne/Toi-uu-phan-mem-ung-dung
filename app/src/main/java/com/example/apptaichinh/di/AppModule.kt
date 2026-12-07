@@ -20,6 +20,7 @@ object AppModule {
     @Singleton
     fun provideRoomDatabase(@ApplicationContext context: Context): FinanceRoomDatabase =
         Room.databaseBuilder(context, FinanceRoomDatabase::class.java, FinanceRoomDatabase.DATABASE_NAME)
+            .let { com.example.apptaichinh.data.db.FlavorDb.configureRoom(context, it) }
             .fallbackToDestructiveMigration(false)
             .build()
 

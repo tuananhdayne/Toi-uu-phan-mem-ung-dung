@@ -69,6 +69,10 @@ class OnlineAiEvaluationTest {
     @Test
     fun evaluate() {
         Log.i("EVAL", "variant=$variant eval=$which server=$serverUrl")
+        // Bản optimized không nhúng key vào APK (B3): cấp key qua tham số, lưu vào CSDL (đã mã hóa).
+        val args = InstrumentationRegistry.getArguments()
+        args.getString("apikey")?.takeIf { it.isNotBlank() }?.let { db.setAiApiKey(it) }
+        args.getString("jevkey")?.takeIf { it.isNotBlank() }?.let { db.setJevApiKey(it) }
         // Kiểm tra kết nối máy chủ LLM trước: nếu lỗi thì dừng, không ghi số liệu không hợp lệ.
         val probe = runBlocking { ai.pingServer(serverUrl, apiKey) }
         check(probe.isSuccess) { "Máy chủ LLM không phản hồi ($serverUrl): ${probe.exceptionOrNull()?.message}" }

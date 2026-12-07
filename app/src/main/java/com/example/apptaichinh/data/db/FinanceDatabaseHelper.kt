@@ -3,8 +3,6 @@ package com.example.apptaichinh.data.db
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import com.example.apptaichinh.data.model.Category
 import com.example.apptaichinh.data.model.CategoryBudget
 import com.example.apptaichinh.data.model.CategoryStat
@@ -13,7 +11,7 @@ import com.example.apptaichinh.data.model.OverallBudget
 import com.example.apptaichinh.data.model.Transaction
 import java.util.Calendar
 
-class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+class FinanceDatabaseHelper(context: Context) : PlatformOpenHelper(context, DATABASE_NAME, DATABASE_VERSION) {
 
     companion object {
         const val DATABASE_NAME = "finance_app.db"
@@ -95,7 +93,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
         }
     }
 
-    override fun onCreate(db: SQLiteDatabase) {
+    override fun onCreate(db: PlatformSQLiteDatabase) {
         db.execSQL("""
             CREATE TABLE $TABLE_CATEGORIES (
                 $COL_CAT_ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -137,13 +135,13 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
         seedDefaultData(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+    override fun onUpgrade(db: PlatformSQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             upgradeToVersion2(db)
         }
     }
 
-    private fun upgradeToVersion2(db: SQLiteDatabase) {
+    private fun upgradeToVersion2(db: PlatformSQLiteDatabase) {
         // 1. Đồng bộ đổi tên các danh mục cũ nếu có
         val renames = mapOf(
             "Tiền lương" to "Lương",
@@ -186,7 +184,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
         }
     }
 
-    private fun seedDefaultData(db: SQLiteDatabase) {
+    private fun seedDefaultData(db: PlatformSQLiteDatabase) {
         val categories = getDefaultCategoriesList()
 
         val catIds = mutableMapOf<String, Long>()
@@ -461,7 +459,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_TOTAL_BUDGET)
             put(COL_SETTING_VAL, amount.toString())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getAiServerUrl(): String {
@@ -482,7 +480,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_AI_SERVER_URL)
             put(COL_SETTING_VAL, url.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getAiModelName(): String {
@@ -503,7 +501,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_AI_MODEL)
             put(COL_SETTING_VAL, model.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getAiApiKey(): String {
@@ -524,7 +522,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_AI_API_KEY)
             put(COL_SETTING_VAL, key.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getUseJevGuardrail(): Boolean {
@@ -545,7 +543,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_USE_JEV_GUARDRAIL)
             put(COL_SETTING_VAL, enabled.toString())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getJevApiKey(): String {
@@ -566,7 +564,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_JEV_API_KEY)
             put(COL_SETTING_VAL, key.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getJevModel(): String {
@@ -587,7 +585,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_JEV_MODEL)
             put(COL_SETTING_VAL, model.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun getJevEndpointUrl(): String {
@@ -608,7 +606,7 @@ class FinanceDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABA
             put(COL_SETTING_KEY, SETTING_JEV_ENDPOINT_URL)
             put(COL_SETTING_VAL, url.trim())
         }
-        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.insertWithOnConflict(TABLE_SETTINGS, null, cv, PlatformSQLiteDatabase.CONFLICT_REPLACE)
     }
 
     fun searchTransactions(keyword: String, amount: Long? = null): List<Transaction> {

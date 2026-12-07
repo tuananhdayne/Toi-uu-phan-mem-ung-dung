@@ -46,6 +46,8 @@ android {
             buildConfigField("boolean", "OPT_PROMPT_GUARD", "false")
             buildConfigField("boolean", "OPT_PII_REDACTION", "false")
             buildConfigField("boolean", "OPT_ENCRYPTED_DB", "false")
+            manifestPlaceholders["allowBackup"] = "true"
+            manifestPlaceholders["cleartext"] = "true"
         }
         create("optimized") {
             dimension = "mode"
@@ -58,6 +60,11 @@ android {
             buildConfigField("boolean", "OPT_PROMPT_GUARD", "true")
             buildConfigField("boolean", "OPT_PII_REDACTION", "true")
             buildConfigField("boolean", "OPT_ENCRYPTED_DB", "true")
+            // B3: khong nhung bi mat vao APK; nguoi dung nhap key, luu trong CSDL da ma hoa
+            buildConfigField("String", "AI_API_KEY", "\"\"")
+            buildConfigField("String", "JEV_API_KEY", "\"\"")
+            manifestPlaceholders["allowBackup"] = "false"
+            manifestPlaceholders["cleartext"] = "false"
         }
     }
 

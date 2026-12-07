@@ -252,7 +252,7 @@ class AiService(
 
             // --- BƯỚC 0: JEV INPUT GUARDRAIL BẮT BUỘC (TypeSafe AI SystemOne) ---
             // Luôn kích hoạt bảo vệ để chống lạm dụng token, người dùng không thể tắt
-            val jevKey = FinanceDatabaseHelper.DEFAULT_JEV_API_KEY
+            val jevKey = dbHelper.getJevApiKey()
             if (jevKey.isNotBlank()) {
                 val guardrailDecision = jevGuardrailService.checkInputGuardrail(
                     userMessage = userMessage,
