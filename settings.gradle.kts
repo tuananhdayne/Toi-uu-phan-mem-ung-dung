@@ -31,3 +31,4 @@ plugins {
 
 rootProject.name = "AppTaiChinh"
 include(":app")
+include(":macrobenchmark")

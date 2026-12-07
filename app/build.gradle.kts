@@ -172,4 +172,6 @@ dependencies {
   // B3: ma hoa toan bo CSDL bang SQLCipher (chi ban optimized)
   "optimizedImplementation"("net.zetetic:sqlcipher-android:4.20.0@aar")
   "optimizedImplementation"("androidx.sqlite:sqlite:2.7.0")
+  // H1: cai Baseline Profile khi app duoc cai ngoai Play Store (adb/sideload)
+  "optimizedImplementation"("androidx.profileinstaller:profileinstaller:1.4.1")
 }

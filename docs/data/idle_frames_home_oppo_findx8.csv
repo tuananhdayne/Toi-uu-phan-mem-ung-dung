@@ -1,0 +1,15 @@
+# head=d4aac0e device=PKB110 / Android 17 vong=6 dung_yen=10s date=2026-12-07T12:18:56+07:00 apk_sha_base=e6feeb0bed47c5b4 apk_sha_opt=0200f09dc1b4a0d1 truoc: pin=level:% nhiet_do=35.3C
+run,order,variant,frames,janky,cpu_ms
+1,base_first,baseline,612,0,4790
+1,base_first,optimized,0,0,10
+2,opt_first,optimized,0,0,10
+2,opt_first,baseline,612,0,4830
+3,base_first,baseline,612,0,4830
+3,base_first,optimized,0,0,10
+4,opt_first,optimized,0,0,10
+4,opt_first,baseline,625,0,4750
+5,base_first,baseline,613,0,4590
+5,base_first,optimized,0,0,0
+6,opt_first,optimized,0,0,0
+6,opt_first,baseline,612,0,4670
+# sau: pin=level:% nhiet_do=35.8C

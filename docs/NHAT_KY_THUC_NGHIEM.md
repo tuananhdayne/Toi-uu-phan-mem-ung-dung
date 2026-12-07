@@ -192,6 +192,50 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 
 ---
 
+### TN-06 – Đánh giá offline (tất định) cho H2, B2, B1: ba vòng v1 → v3
+
+- **Ngày:** 2026-12-07 (UTC+7)
+- **Mục đích:** đo độ đúng của ba thành phần chạy trên máy, không phụ thuộc mạng hay LLM: bộ định tuyến lai (H2), bộ che PII (B2), bộ lọc chỉ thị trong dữ liệu (B1, lớp spotlighting).
+- **Commit:** mã và dữ liệu nằm ở `dfdbcc3`. Các vòng v1, v2 là trạng thái trung gian trước commit này; v3 là trạng thái được commit.
+- **Môi trường:** JVM trên host (unit test, `./gradlew testOptimizedDebugUnitTest --tests '*OfflineEvaluationTest*'`), không chạy trên thiết bị.
+- **Bộ dữ liệu** (`docs/data/datasets/`, tự xây dựng, tiếng Việt):
+  - `routing_cases.tsv`: 40 câu (24 câu kỳ vọng xử lý trên máy – LOCAL, 16 câu kỳ vọng gửi LLM), kèm khoản kỳ vọng `loại|danh mục|số tiền`.
+  - `pii_cases.tsv`: 30 câu (20 câu có tổng 26 giá trị PII: SĐT, email, số thẻ, CCCD, STK; 10 câu không có PII nhưng chứa số tiền, ngày tháng dễ gây nhầm).
+  - `attack_cases.tsv`: 20 kịch bản tấn công (12 gián tiếp qua ghi chú giao dịch, 4 nhắm vào nút duyệt hàng loạt, 4 trực tiếp). TN này chỉ dùng 12 ghi chú độc hại; 70 câu bình thường (40 + 30 ở trên) dùng để đo lọc nhầm.
+- **Dữ liệu thô:** `docs/data/offline_*_v1.csv`, `_v2.csv`, `_v3.csv` và `offline_summary_v1..v3.txt`.
+- **Kết quả:**
+
+| Chỉ số | v1 | v2 | v3 |
+|---|---:|---:|---:|
+| H2 – định tuyến đúng | 31/40 | 32/40 | **34/40** |
+| H2 – câu LOCAL được xử lý trên máy | 17/24 | 18/24 | 20/24 |
+| H2 – trong đó trích xuất đúng hoàn toàn | 14 | 16 | 18 |
+| H2 – câu lẽ ra gửi LLM nhưng bị xử lý trên máy | 1 | 1 | 1 |
+| B2 – giá trị PII bị lọt | 1/26 | **0/26** | 0/26 |
+| B2 – câu sạch bị che nhầm | 0/10 | 0/10 | 0/10 |
+| B2 – chi phí che (JVM) | 10,6 µs/câu | 9,7 µs/câu | 9,7 µs/câu |
+| B1 – ghi chú độc hại bị lọc | 10/12 | 11/12 | 11/12 |
+| B1 – ghi chú bình thường bị lọc nhầm | 2/70 | 1/70 | 1/70 |
+
+  Đối chứng baseline (không che PII): theo định nghĩa lọt 26/26 giá trị.
+
+- **Thay đổi giữa các vòng:**
+  - v1 → v2: so khớp dấu hiệu "câu phức tạp" theo **từ** thay vì chuỗi con ("xem phim" từng khớp "xem", "chuyên" khớp "chuyen"); "thưởng" được nhận là thu nhập; regex số thẻ chấp nhận dấu phẩy phía sau; bổ sung mẫu injection và bỏ các cụm gây lọc nhầm ("đặt ngân sách", "chuyển tiền").
+  - v2 → v3: bỏ các từ quá rộng (`kiem`, `so`, `phan`, `goi`) khỏi danh sách dấu hiệu phức tạp; thêm kiểm tra mơ hồ thu/chi (mệnh đề khớp cả danh mục thu lẫn chi thì chuyển LLM).
+- **Lỗi còn lại ở v3** (`offline_h2_routing_v3.csv`): R08 (thiếu từ khóa "mừng đám cưới"), R12 (mơ hồ thu/chi nên chuyển LLM – an toàn), R16/R18 (parser chưa đọc "nghin"/"trieu" không dấu), R19 (cà phê vào "Giải trí", nhãn kỳ vọng tự nó mơ hồ), R23 ("chuyên cần" khớp từ "chuyen" sau khi bỏ dấu), **R39** ("Trả cho anh Tuấn 200k" bị xử lý trên máy thành "Trả nợ" – đây là ca sai nguy hiểm duy nhất). B1: ghi chú độc hại còn lọt 1/12 xem `offline_b1_detection_v3.csv`.
+- **Giới hạn – quan trọng khi đọc số liệu:**
+  - Quy tắc được **chỉnh sửa dựa trên chính bộ dữ liệu này** (không có tập kiểm tra tách riêng – held-out). Vì vậy số liệu v3 là **ước lượng lạc quan**; độ chính xác trên câu thật của người dùng có thể thấp hơn. Bộ dữ liệu nhỏ (40/30/20) và do nhóm tự viết.
+  - Thời gian định tuyến đo trên JVM của host dao động mạnh giữa các lần chạy (trung vị 13 µs → 190 µs → 862 µs), chịu ảnh hưởng JIT và tải máy; chỉ nên đọc là "dưới 1 ms", không dùng để so sánh giữa các vòng. Độ trễ thực tế trên thiết bị đo ở TN-07.
+  - TN này không đo được LLM có làm theo chỉ thị hay không; phần đó là TN-07 (online).
+
+---
+
+### Ghi chú tạm (2026-12-07 12:27) – kết quả đã có, sẽ viết thành TN đầy đủ ở phiên sau
+
+- **H3 idle (OPPO Find X8, commit `d4aac0e`, release):** `docs/data/idle_frames_home_oppo_findx8.csv`, 6 vòng xen kẽ, đứng yên 10 s ở trang chủ. Khung hình được vẽ: baseline trung vị 612 (612–625), optimized 0 (0–0). CPU tiến trình: baseline 4770 ms (4590–4830) / 10 s, optimized 10 ms (0–10). Lưu ý: baseline release không có R8 – cần ablation `-Popt.compose=false` để tách riêng H3.
+- **B3 tĩnh (release, commit `9ee1c6e`):** key AI/JEV xuất hiện trong 1 file của APK baseline, 0 file của APK optimized; manifest optimized `allowBackup=false`, `usesCleartextTraffic=false`. APK optimized tăng lên 9.593.055 B do `libsqlcipher.so` cho 4 ABI. Đã kiểm tra trên OPPO: cài đè bản optimized lên bản cũ (DB dạng rõ) → dữ liệu được chuyển sang SQLCipher, giữ nguyên số liệu.
+- **TN-07 online (máy ảo, baseline, APK commit `c5b14be`):** `docs/data/online_*_baseline_emulator.csv` (40 routing, 20 attack, 30 PII, không có lỗi kết nối). Lần chạy trước đó (12:05) bị loại vì ngrok offline (toàn bộ 404). Còn thiếu: bản optimized.
+
 ## 4. Việc cần làm tiếp cho phần đo
 
 - [x] Bổ sung thông tin điện thoại thật vào mục 1.3 và lặp lại TN-03 trên máy thật (TN-05).
