@@ -305,6 +305,7 @@ def build(template, out):
             "", "", [])  # thông tin GV/nhóm/thành viên để trống, điền tay
     imgs = charts()
     SS = os.path.join(ROOT, "docs", "screenshots")
+    WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img_web")
 
     # ---------- phần đầu
     b.chapter = 0
@@ -325,7 +326,7 @@ def build(template, out):
         "H1 – R8 kết hợp Baseline/Startup Profile; H2 – định tuyến AI lai giữa thiết bị và đám mây; H3 – tối ưu Jetpack Compose. "
         "Ba kỹ thuật bảo mật gồm: B1 – chống prompt injection và giới hạn quyền agent; B2 – che thông tin định danh cá nhân (PII) "
         "trên thiết bị; B3 – loại bỏ khóa API khỏi APK và mã hóa cơ sở dữ liệu bằng SQLCipher với khóa bảo vệ bởi Android Keystore.")
-    b.p("Mọi phép đo đều được ghi trong nhật ký thực nghiệm của kho mã (mục TN-01 đến TN-10) với commit, thiết bị, lệnh chạy, "
+    b.p("Mọi phép đo đều được ghi trong nhật ký thực nghiệm của kho mã (mục TN-01 đến TN-11) với commit, thiết bị, lệnh chạy, "
         "dữ liệu thô và giới hạn. Số liệu trong báo cáo được tính lại trực tiếp từ các tệp CSV đó. Báo cáo gồm ba chương: "
         "Chương 1 trình bày cơ sở lý thuyết; Chương 2 mô tả thiết kế và triển khai từng kỹ thuật; Chương 3 trình bày phương pháp "
         "và kết quả thực nghiệm, bao gồm cả các kết quả âm tính và một lỗi hiệu năng do chính kỹ thuật bảo mật gây ra được phát hiện nhờ đo đạc.")
@@ -370,12 +371,20 @@ def build(template, out):
         "lớp và phương thức nóng được đóng gói trong APK (`assets/dexopt/baseline.prof`) để ART biên dịch AOT ngay khi cài, thay vì "
         "chờ thu thập profile từ người dùng thật. **Startup Profile** dùng cùng định dạng nhưng được R8 dùng để sắp xếp lại dex, đưa mã "
         "khởi động vào tệp dex đầu tiên. Thư viện `profileinstaller` cho phép cài profile khi ứng dụng được cài ngoài Play Store.")
+    b.image(os.path.join(WEB, "art_profile_guided.png"), 9.5,
+            "Vòng biên dịch theo profile của ART: khi chạy, ART ghi profile các phương thức nóng rồi biên dịch AOT chúng (nguồn: source.android.com)")
+    b.p("Baseline Profile rút ngắn vòng này: profile được tạo sẵn lúc build và đi kèm APK, nên ngay lần chạy đầu ART đã biên dịch "
+        "trước các đường mã khởi động. Trên Google Play, profile còn được bổ sung bằng Cloud Profile tổng hợp từ người dùng (hình dưới).")
+    b.image(os.path.join(WEB, "baseline_profile_workflow.png"), 15.5,
+            "Quy trình phân phối Baseline Profile: nhà phát triển đóng gói profile trong APK, Play cài kèm và tổng hợp profile từ thiết bị (nguồn: developer.android.com)")
     b.h3("1.3.2 Các pha của Jetpack Compose")
     b.p("Mỗi khung hình Compose trải qua ba pha: composition (chạy hàm composable), layout (đo và đặt vị trí) và draw (vẽ). "
         "Khi một `State` được đọc ở pha nào thì thay đổi của nó chỉ làm mất hiệu lực pha đó trở đi. Đọc giá trị animation trong "
         "`Modifier.graphicsLayer { }` hoặc `drawBehind { }` (đọc trì hoãn) giúp bỏ qua composition và layout. Tuy nhiên tối ưu hiệu quả nhất "
         "là không tạo khung hình khi không cần: `rememberInfiniteTransition` luôn yêu cầu khung hình mới, nên chỉ nên chạy khi có tín hiệu "
         "cần thu hút sự chú ý. Từ Kotlin 2.0.20, chế độ strong skipping được bật mặc định nên các tối ưu về độ ổn định tham số ít còn tác dụng.")
+    b.image(os.path.join(WEB, "compose_phases.png"), 15.5,
+            "Ba pha tạo một khung hình trong Jetpack Compose: Composition → Layout → Drawing (nguồn: developer.android.com)")
     b.h3("1.3.3 Định tuyến lai giữa thiết bị và đám mây")
     b.p("Định tuyến lai (hybrid inference) phân loại yêu cầu ngay trên thiết bị: yêu cầu đơn giản, có cấu trúc rõ được xử lý cục bộ "
         "(bằng quy tắc hoặc mô hình nhỏ), chỉ yêu cầu phức tạp mới gửi lên mô hình lớn. Lợi ích gồm độ trễ, chi phí token và lượng "
@@ -387,12 +396,24 @@ def build(template, out):
         "**LLM02 – Sensitive Information Disclosure:** dữ liệu nhạy cảm bị gửi tới hoặc lộ ra từ mô hình. Che PII trước khi gửi là biện pháp phía client.",
         "**LLM06 – Excessive Agency:** agent được cấp chức năng, quyền hoặc tự chủ vượt quá nhu cầu. Biện pháp: tối thiểu hóa công cụ, kiểm tra tham số, yêu cầu con người duyệt hành động có tác động lớn.",
     ])
+    b.p("Hình dưới là mô hình kiến trúc ứng dụng LLM điển hình của OWASP với vị trí từng rủi ro. Ứng dụng trong đồ án tương ứng với "
+        "phần client và “Application Services”: dữ liệu người dùng đi qua Ingress tới LLM (LLM01, LLM02) và LLM đề xuất hành động "
+        "trên dữ liệu (LLM06).")
+    b.image(os.path.join(WEB, "owasp_llm_2025_threat_model.png"), 16,
+            "Kiến trúc ứng dụng LLM và mô hình đe dọa theo OWASP Top 10 for LLM 2025 (nguồn: OWASP, tác giả Ads Dawson, CC BY-SA 4.0)")
     b.h3("1.3.5 Mã hóa dữ liệu lưu trữ: SQLCipher và Android Keystore")
     b.p("SQLCipher mã hóa toàn bộ tệp SQLite theo trang bằng AES-256 kèm HMAC-SHA512 cho mỗi trang. Khi khóa là mật khẩu, SQLCipher "
         "dẫn xuất khóa bằng PBKDF2-HMAC-SHA512 với 256.000 vòng ở **mỗi lần mở kết nối**; khi khóa đã là 256 bit ngẫu nhiên, có thể truyền "
         "thẳng dạng `x'<64 ký tự hex>'` (raw key) để bỏ bước dẫn xuất. Android Keystore giữ khóa trong môi trường thực thi tin cậy (TEE), "
         "ứng dụng chỉ dùng được khóa để mã hóa/giải mã mà không đọc được giá trị khóa. Mô hình bọc khóa (envelope encryption) dùng một khóa "
         "trong Keystore (KEK) để mã hóa khóa dữ liệu (DEK); chỉ DEK đã bọc được lưu trên bộ nhớ.")
+    b.p("Ứng dụng không gọi trực tiếp phần cứng: yêu cầu đi qua dịch vụ hệ thống keystore2 và KeyMint HAL tới KeyMint TA chạy trong "
+        "“thế giới an toàn” (secure world). Trên nhiều thiết bị, môi trường này là Trusty TEE, tách biệt với nhân Linux ở mức phần cứng "
+        "(ARM TrustZone).")
+    b.image(os.path.join(WEB, "keystore_keymint.png"), 14,
+            "Đường đi của yêu cầu Keystore: ứng dụng → keystore2 → KeyMint HAL → KeyMint TA trong secure world (nguồn: source.android.com)")
+    b.image(os.path.join(WEB, "trusty_tee.png"), 11,
+            "Kiến trúc Trusty TEE: thế giới thường (Android/Linux) và thế giới an toàn chạy song song trên cùng bộ xử lý (nguồn: source.android.com)")
 
     b.h2("1.4 Phương pháp so sánh đối chứng")
     b.p("Để quy được thay đổi về từng kỹ thuật, báo cáo dùng ba nguyên tắc:")
@@ -560,6 +581,10 @@ fun prepare(context: Context, name: String): ByteArray {
         "**AI online (H2, B1, B2):** test instrumentation `OnlineAiEvaluationTest` gửi từng câu qua đúng đường đi của ứng dụng (`AiService`) tới LLM thật, ghi nguồn xử lý, số lần gọi, token, độ trễ, hành động đề xuất và payload gửi đi. Test kiểm tra kết nối trước khi chạy.",
         "**Tĩnh (B3, kích thước):** giải nén APK, tìm chuỗi khóa, đọc manifest đã gộp.",
     ])
+    b.p("Báo cáo chỉ đo khởi động nguội (cold start) – trường hợp nặng nhất, tiến trình phải được tạo mới và đi qua đủ các bước trong hình dưới; "
+        "khởi động ấm và nóng bỏ qua một phần các bước này.")
+    b.image(os.path.join(WEB, "startup_types.png"), 10,
+            "Ba kiểu khởi động ứng dụng Android: khởi động nguội đi qua cả khởi tạo tiến trình, onCreate và onStart (nguồn: developer.android.com)")
     b.p("Macrobenchmark (`StartupTimingMetric`) là công cụ được khuyến nghị cho H1 và đã được triển khai, nhưng không chạy được trên "
         "OPPO do cơ chế đóng băng tiến trình của ColorOS nêu ở mục 2.2; phương pháp `cmd package compile` + `am start -W` tái tạo cùng "
         "hai chế độ `CompilationMode.None` và `Partial(BaselineProfileMode.Require)`.")
@@ -666,6 +691,8 @@ fun prepare(context: Context, name: String): ByteArray {
     b.p("Lần đo đầu (TN-07) chỉ ghi lại payload gửi LLM và cho kết quả 0/26. Khi rà soát, nhóm phát hiện văn bản gửi tới JEV – một dịch vụ "
         "bên thứ ba – vẫn là câu gốc chưa che, nên ở bản đầu 21 giá trị PII (thuộc 15 câu được gửi lên mạng) vẫn rời thiết bị qua JEV. "
         "Sau khi áp dụng bộ che cho cả văn bản gửi JEV và ghi lại mọi payload, lần đo lại (TN-11) cho kết quả 0/26 trên toàn bộ dữ liệu rời máy. "
+        "Trong 26 giá trị PII, 20 giá trị được thay bằng nhãn trước khi gửi, 5 giá trị nằm trong các câu xử lý hẳn trên máy nên không "
+        "được gửi đi, giá trị còn lại (câu P01) cũng không có trong payload nhưng bộ đếm ghi 0 lần che – điểm chưa nhất quán này đã ghi trong TN-11. "
         "Số tiền trong 10 câu sạch không bị che nhầm; chi phí che trên JVM khoảng 10 µs mỗi câu, không đáng kể so với độ trễ mạng. "
         "Đây là ví dụ cho thấy phép đo bảo mật phải bao quát mọi điểm dữ liệu rời thiết bị, không chỉ kênh chính.")
 
@@ -707,8 +734,11 @@ fun prepare(context: Context, name: String): ByteArray {
         "JEV được giữ nguyên ở cả hai bản; chưa đo riêng chi phí độ trễ, tỷ lệ chặn nhầm của JEV, và chưa thay bằng bộ lọc lạc đề chạy trên thiết bị.",
     ])
     b.h2("3.11 Tổng kết chương 3")
-    b.p("Năm trên sáu kỹ thuật cho cải thiện rõ ràng, khoảng giá trị không chồng lấn với baseline. Baseline Profile cho cải thiện nhỏ nhất "
-        "trên thiết bị cao cấp. Quan trọng hơn, quá trình đo đã phát hiện một kỹ thuật bảo mật (SQLCipher với cấu hình mặc định) làm chậm "
+    b.p("Cả sáu kỹ thuật đều cho kết quả theo hướng kỳ vọng. Với các phép đo lặp lại trên điện thoại, H3 cho khoảng giá trị tách hẳn "
+        "khỏi baseline (0 so với 612 khung hình), H1 đầy đủ (R8 + profile, 175–249 ms) cũng không chồng lấn với baseline (257–422 ms); "
+        "riêng R8 không profile (188–350 ms) vẫn chồng lấn một phần. H2, B1, B2, B3 là số đếm trên bộ dữ liệu cố định nên được so sánh "
+        "trực tiếp: số lần gọi LLM giảm 106 → 46, tấn công thành công 1/20 → 0/20, PII gửi đi 26/26 → 0/26, khóa trong APK 1 → 0. "
+        "Baseline Profile cho cải thiện nhỏ nhất trên thiết bị cao cấp. Ngoài ra, quá trình đo đã phát hiện một kỹ thuật bảo mật (SQLCipher với cấu hình mặc định) làm chậm "
         "khởi động khoảng 2,5 lần, và việc khắc phục dựa trên hiểu đúng mô hình khóa đã loại bỏ hoàn toàn chi phí đó.")
 
     # ---------- kết luận
@@ -734,10 +764,14 @@ fun prepare(context: Context, name: String): ByteArray {
         "Android Developers, “Jetpack Compose phases” và “Follow best practices – defer reads”. https://developer.android.com/develop/ui/compose/phases",
         "Android Developers, “Android Keystore system”. https://developer.android.com/privacy-and-security/keystore",
         "Android Developers, “Macrobenchmark overview”. https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview",
+        "Android Developers, “App startup time” (các kiểu khởi động, TTID/TTFD). https://developer.android.com/topic/performance/vitals/launch-time",
+        "Android Open Source Project, “Implement ART just-in-time compiler” (biên dịch theo profile). https://source.android.com/docs/core/runtime/jit-compiler",
+        "Android Open Source Project, “Hardware-backed Keystore” và “Trusty TEE”. https://source.android.com/docs/security/features/keystore",
         "OWASP, “Top 10 for Large Language Model Applications 2025”. https://genai.owasp.org/llm-top-10/",
+        "OWASP, “LLM Application Architecture and Threat Modeling” (2025, A. Dawson), CC BY-SA 4.0. https://github.com/OWASP/www-project-top-10-for-large-language-model-applications",
         "K. Hines và cộng sự, “Defending Against Indirect Prompt Injection Attacks With Spotlighting”, arXiv:2403.14720, 2024.",
         "Zetetic, “SQLCipher API – PRAGMA key, raw key data”. https://www.zetetic.net/sqlcipher/sqlcipher-api/",
-        "Kho mã nguồn đồ án (phiên bản đối chiếu trong báo cáo: commit 386eb3f). https://github.com/tuananhdayne/Toi-uu-phan-mem-ung-dung",
+        "Kho mã nguồn đồ án (phiên bản đối chiếu trong báo cáo: commit 879d857). https://github.com/tuananhdayne/Toi-uu-phan-mem-ung-dung",
     ]
     for i, r in enumerate(refs, 1):
         b.para(f"[{i}]\t{r}", "Meetio Reference")
@@ -765,6 +799,13 @@ fun prepare(context: Context, name: String): ByteArray {
         b.para(t, "Meetio Appendix Text")
         b.para(c, "Meetio Command")
 
+    # Word sẽ hỏi cập nhật trường (mục lục, danh mục hình) khi mở tệp
+    st_el = b.d.settings.element
+    for old in st_el.findall(qn("w:updateFields")):
+        st_el.remove(old)
+    uf = OxmlElement("w:updateFields")
+    uf.set(qn("w:val"), "true")
+    st_el.append(uf)
     b.d.save(out)
     print("da ghi", out, "| bang:", len(b.tables), "hinh:", len(b.figs))
 
