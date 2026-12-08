@@ -8,7 +8,7 @@
 set -uo pipefail
 R=${1:-5}; K=${2:-6}; OUT=${3:-docs/data/h1_compile_$(date +%Y%m%d_%H%M%S).csv}
 P=com.example.apptaichinh; ACT=$P.MainActivity
-batt() { adb shell dumpsys battery | tr -d '\r' | awk '/ level:/{l=$2} /temperature:/{t=$2} END{printf "pin=%s%% nhiet_do=%.1fC", l, t/10}'; }
+batt() { adb shell dumpsys battery | tr -d '\r' | awk '/^ *level:/{l=$2} /temperature:/{t=$2} END{printf "pin=%s%% nhiet_do=%.1fC", l, t/10}'; }
 apk_sha() { local p; p=$(adb shell pm path "$1" | tr -d '\r' | sed 's/package://'); adb shell sha256sum "$p" | cut -c1-16; }
 status() { adb shell dumpsys package dexopt | tr -d '\r' | grep -A3 "\[$1\]" | grep -m1 -oE "status=[a-z-]+"; }
 setmode() { # $1=pkg $2=none|bp

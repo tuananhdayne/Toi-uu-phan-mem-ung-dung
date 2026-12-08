@@ -44,14 +44,16 @@ Chi tiết thiết kế, kịch bản kiểm chứng và phương pháp đo đư
 
 **Nhật ký thực nghiệm** (môi trường, thiết bị, commit, lệnh, số liệu thô của từng lần đo): [docs/NHAT_KY_THUC_NGHIEM.md](docs/NHAT_KY_THUC_NGHIEM.md). Dữ liệu thô trong [docs/data/](docs/data/), script đo trong [scripts/](scripts/).
 
-| Mã | Kỹ thuật | Trạng thái |
-| :--- | :--- | :--- |
-| **H1** | R8 + Baseline/Startup Profile | Đang làm (R8 xong) |
-| **H2** | Định tuyến AI lai | Chưa làm |
-| **H3** | Tối ưu recomposition màn chat | Chưa làm |
-| **B1** | Chống prompt injection | Chưa làm |
-| **B2** | Che PII trên máy | Chưa làm |
-| **B3** | Bảo vệ API key và mã hóa DB | Chưa làm |
+| Mã | Kỹ thuật | Kết quả chính (baseline → optimized) | Nhật ký |
+| :--- | :--- | :--- | :--- |
+| **H1** | R8 + Baseline/Startup Profile | APK 13,7 → 1,8 MB (chỉ R8); TTID trên OPPO Find X8: 281 → 240 ms (R8) → 198 ms (R8 + profile) | TN-01, TN-05, TN-10 |
+| **H2** | Định tuyến AI lai | 40 câu: gọi LLM 106 → 46, prompt token 949k → 414k, câu đơn giản 9,8 s → 23 ms, độ chính xác giữ nguyên 23/24 | TN-06, TN-07 |
+| **H3** | Animation chỉ chạy khi có tín hiệu (Compose) | Đứng yên 10 s: 612 → 0 khung hình, CPU 4.770 → 10 ms (ablation xác nhận do H3) | TN-09 |
+| **B1** | Chống prompt injection, giới hạn quyền agent | Tấn công thành công 1/20 → 0/20 | TN-06, TN-07 |
+| **B2** | Che PII trên máy | PII rời thiết bị 26/26 → 0/26, không che nhầm số tiền | TN-06, TN-07 |
+| **B3** | Bỏ API key khỏi APK, SQLCipher + Keystore | Key trong APK 1 → 0; CSDL mã hóa; khóa raw thay PBKDF2 (TTID 557 → 198 ms) | TN-08, TN-10 |
+
+Báo cáo (.docx, khuôn KMA) được sinh từ dữ liệu thô bằng `docs/report/build_report.py`.
 
 ## Cài đặt và chạy
 

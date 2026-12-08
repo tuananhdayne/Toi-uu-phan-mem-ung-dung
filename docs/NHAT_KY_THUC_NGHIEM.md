@@ -95,6 +95,13 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 | `500f8ba` | Tách 2 flavor `baseline` / `optimized`, thêm `OptFlags`, bật R8 cho optimized, đọc key từ `local.properties` |
 | `772489c` | Đổi model mặc định sang `ag/gemini-4-hydrogen-medium`, README có ảnh màn hình |
 | `2988aba` | Thêm nhật ký thực nghiệm, script đo cold start, dữ liệu TN-03 (không đổi mã ứng dụng) |
+| `48a02ec` | TN-05: đo cold start trên OPPO Find X8 |
+| `dfdbcc3` | B1 PromptGuard, B2 PiiRedactor, H2 HybridRouter; bộ dữ liệu và đánh giá offline (TN-06) |
+| `45ab99d`, `c5b14be` | Harness đánh giá online trên thiết bị; kiểm tra kết nối trước khi đo |
+| `9ee1c6e` | B3: SQLCipher + Keystore, bỏ key khỏi APK, tắt allowBackup/cleartext |
+| `d4aac0e` | H3: animation chỉ chạy khi có tín hiệu; thuộc tính Gradle `opt.*` cho ablation |
+| `47b2339`, `ca2c3b3` | Module macrobenchmark, kết quả TN-07/TN-09, Baseline/Startup Profile |
+| `54c0b9f` | B3: SQLCipher dùng khóa raw (bỏ PBKDF2), chuyển đổi CSDL cũ; script đo H1 bằng `cmd package compile` |
 
 ---
 
@@ -320,8 +327,50 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 
 ---
 
+### TN-10 – H1: khởi động nguội với R8 và Baseline Profile; phát hiện và sửa chi phí PBKDF2 của SQLCipher
+
+- **Ngày:** 2026-12-08, 09:04–09:32 (UTC+7).
+- **Thiết bị:** THIẾT BỊ B (OPPO Find X8), cấp nguồn USB, màn hình giữ sáng.
+- **Vì sao không dùng Macrobenchmark:** lần chạy thử `StartupBenchmark#coldStartup` (3 lần lặp) treo hơn 400 s rồi bị dừng. Logcat có dòng `OplusHansManager : uid=10535, pkg=com.example.apptaichinh.macrobenchmark F exit(), F stay=401`, nghĩa là ColorOS đã đóng băng tiến trình instrumentation trong 401 s khi app mục tiêu lên tiền cảnh. Đây cũng nhiều khả năng là lý do lần sinh profile trên OPPO bị treo hôm 2026-12-07.
+- **Cách làm thay thế:** `scripts/measure_h1_compile.sh 5 6`. Mỗi khối gồm các bước sau, xen kẽ 3 cấu hình theo thứ tự xoay vòng, 5 vòng × 6 lần:
+  - Đặt trạng thái biên dịch: `none` dùng `cmd package compile -f -m verify`; `bp` cài profile qua `ProfileInstallReceiver` (broadcast trả về `result=1`, tức cài thành công) rồi `-m speed-profile`.
+  - Ghi lại trạng thái bằng `dumpsys package dexopt`.
+  - Làm nóng 1 lần, rồi đo 6 lần bằng `am start -W` (TotalTime).
+  - Hai chế độ này tương ứng với `CompilationMode.None` và `Partial(BaselineProfileMode.Require)` của Macrobenchmark.
+- **TN-10a – bản đầy đủ, khóa SQLCipher dạng passphrase (HEAD `ca2c3b3`, APK sha base `8f8f8ed3e765efe2`, opt `91073dc40d734a5d`), dữ liệu `docs/data/h1_compile_oppo_findx8.csv`, nhiệt độ 32,4–33,9 °C:**
+
+| Cấu hình | Trạng thái ART | n | TTID trung vị (min–max), ms |
+|---|---|---:|---:|
+| baseline | verify | 30 | 227 (202–328) |
+| optimized | verify | 30 | 566,5 (540–735) |
+| optimized | speed-profile | 30 | 557 (517–705) |
+
+  Kết quả ngược kỳ vọng: bản optimized chậm hơn khoảng 2,5 lần. So với TN-05 (chỉ R8: 234,5 ms), phần tăng thêm đến từ B3. Nguyên nhân: `FinanceDatabaseHelper` và Room cùng mở `finance_app.db`, và với passphrase, SQLCipher chạy PBKDF2-HMAC-SHA512 256.000 vòng ở mỗi kết nối. Baseline Profile chỉ bớt khoảng 10 ms, vì thời gian chủ yếu nằm trong mã native.
+- **Sửa (commit `54c0b9f`):** truyền khóa dạng raw `x'<64 hex>'` (DEK đã là 256 bit ngẫu nhiên nên PBKDF2 không tăng độ an toàn). `PlainDbMigrator.export` chuyển CSDL đang mã hóa theo kiểu cũ sang khóa raw bằng `sqlcipher_export`, ghi cờ `raw_key_v2`. `FlavorDb.prepare` trả bản sao của mảng khóa, vì `SupportOpenHelperFactory` xóa trắng mảng sau khi dùng. Unit test 147/147 (optimized).
+  - **Kiểm tra chuyển đổi trên OPPO:** app `.opt` đang có CSDL khóa PBKDF2 được cài đè bằng bản `54c0b9f` (sha `973f7a124150e0e6`). Số dư 13.175.000 đ, thu 19.000.000 đ, chi 5.825.000 đ khớp trước và sau. Lần mở đầu sau khi cài là 776 ms (gồm chuyển đổi và dexopt), ba lần mở kế tiếp là 182, 168, 176 ms.
+- **TN-10b – sau khi sửa (HEAD `54c0b9f`, APK sha base `8f8f8ed3e765efe2` (không đổi), opt `973f7a124150e0e6`), dữ liệu `docs/data/h1_compile_rawkey_oppo_findx8.csv`, nhiệt độ 34,1–35,3 °C:**
+
+| Cấu hình | Trạng thái ART | n | TTID trung vị (min–max), ms | So với baseline |
+|---|---|---:|---:|---:|
+| baseline | verify | 30 | 281 (257–422) | |
+| optimized (R8 + B3) | verify | 30 | 240 (188–350) | −14,6% |
+| optimized (R8 + B3 + profile) | speed-profile | 30 | 198 (175–249) | −29,5% |
+
+  Trung vị theo từng vòng (base / opt none / opt bp): 275/232/185, 282/233/190, 275/240/195, 282/291/207, 296/245/203. Thứ tự base > opt none > opt bp đúng ở cả 5 vòng (vòng 4, opt none có trung vị 291 ms, vẫn lớn hơn opt bp). Baseline Profile giảm thêm 42 ms (−17,5%) so với cùng APK không profile.
+- **Nhận xét:**
+  - Cùng một APK baseline có trung vị 227 ms ở TN-10a và 281 ms ở TN-10b, hai phiên cách nhau khoảng 10 phút, nhiệt độ tăng dần. Điều này cho thấy cần so sánh trong cùng phiên. Số tuyệt đối giữa các phiên (TN-05, TN-10a, TN-10b) không so sánh trực tiếp với nhau được.
+  - Kỹ thuật bảo mật B3 với cấu hình mặc định của thư viện đã xóa hết lợi ích của H1, và chỉ lộ ra khi đo trên máy thật.
+- **Giới hạn:**
+  - TTID qua `am start -W`, không có TTFD; không drop page cache (máy không root).
+  - Mức pin không ghi được do lỗi awk (`level:%`), cùng lỗi đã nêu ở TN-09; script này đang chạy nên chưa sửa kịp, sẽ sửa sau mục này.
+  - Profile sinh trên máy ảo (x86_64) nhưng là profile dex nên dùng được cho ARM.
+
+---
+
 ## 4. Việc cần làm tiếp cho phần đo
 
 - [x] Bổ sung thông tin điện thoại thật vào mục 1.3 và lặp lại TN-03 trên máy thật (TN-05).
-- [ ] H1: thêm module Macrobenchmark, sinh Baseline Profile và Startup Profile, đo lại cold start.
-- [ ] H2: thêm log nguồn xử lý (parser hay LLM), số token và độ trễ cho mỗi câu.
+- [x] H1: thêm module Macrobenchmark, sinh Baseline Profile và Startup Profile, đo lại cold start (TN-10).
+- [x] H2: thêm log nguồn xử lý (parser hay LLM), số token và độ trễ cho mỗi câu (TN-07).
+- [x] H3, B1, B2, B3: TN-06 → TN-09.
+- [ ] (Ngoài phạm vi) Đo TTFD, đo năng lượng, xác thực sinh trắc học cho B3.
