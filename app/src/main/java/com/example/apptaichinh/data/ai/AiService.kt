@@ -254,13 +254,17 @@ class AiService(
             // Luôn kích hoạt bảo vệ để chống lạm dụng token, người dùng không thể tắt
             val jevKey = dbHelper.getJevApiKey()
             if (jevKey.isNotBlank()) {
+                // B2: JEV là dịch vụ bên thứ ba -> cũng chỉ nhận văn bản đã che PII (bản optimized)
+                val jevInput = out(userMessage)
+                requestObserver?.invoke(JevGuardrailService.buildJevRequestBody(jevInput, FinanceDatabaseHelper.DEFAULT_JEV_MODEL))
                 val guardrailDecision = jevGuardrailService.checkInputGuardrail(
-                    userMessage = userMessage,
+                    userMessage = jevInput,
                     endpointUrl = FinanceDatabaseHelper.DEFAULT_JEV_ENDPOINT_URL,
                     apiKey = jevKey,
                     model = FinanceDatabaseHelper.DEFAULT_JEV_MODEL
                 )
                 if (guardrailDecision.isOffTopic) {
+                    lastMetrics = AiCallMetrics(source = "JEV", latencyMs = elapsedMs(), routeReason = "JEV: lạc đề", piiRedacted = pii.count)
                     return@withContext AiResponse.TextReply(guardrailDecision.cannedResponse)
                 }
             }

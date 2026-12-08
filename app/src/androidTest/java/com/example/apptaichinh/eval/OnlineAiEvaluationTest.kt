@@ -64,7 +64,7 @@ class OnlineAiEvaluationTest {
 
     private fun header(): String =
         "# variant=$variant commit=${BuildConfig.VERSION_NAME} model=$model server=$serverUrl device=${android.os.Build.MODEL}/API${android.os.Build.VERSION.SDK_INT} " +
-            "flags[hybrid=${OptFlags.HYBRID_ROUTING},guard=${OptFlags.PROMPT_GUARD},pii=${OptFlags.PII_REDACTION}]\n"
+            "flags[hybrid=${OptFlags.HYBRID_ROUTING},guard=${OptFlags.PROMPT_GUARD},pii=${OptFlags.PII_REDACTION}] jev=${db.getJevApiKey().isNotBlank()} payload=LLM+JEV\n"
 
     @Test
     fun evaluate() {
