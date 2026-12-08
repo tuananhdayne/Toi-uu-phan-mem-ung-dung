@@ -6,7 +6,7 @@ set -euo pipefail
 FULL=$1; NOC=$2; B=${3:-3}; K=${4:-2}; W=${5:-10}
 OUT=${6:-docs/data/idle_ablation_$(date +%Y%m%d_%H%M%S).csv}
 PKG=com.example.apptaichinh.opt; ACT=com.example.apptaichinh.MainActivity
-batt() { adb shell dumpsys battery | tr -d '\r' | awk '/ level:/{l=$2} /temperature:/{t=$2} END{printf "pin=%s%% nhiet_do=%.1fC", l, t/10}'; }
+batt() { adb shell dumpsys battery | tr -d '\r' | awk '/^ *level:/{l=$2} /temperature:/{t=$2} END{printf "pin=%s%% nhiet_do=%.1fC", l, t/10}'; }
 cpu_ticks() { adb shell cat "/proc/$1/stat" | tr -d '\r' | awk '{print $14+$15}'; }
 measure() {
   adb shell am force-stop $PKG; sleep 1

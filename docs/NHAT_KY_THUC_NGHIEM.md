@@ -230,20 +230,95 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 
 ---
 
-### Ghi chú tạm (2026-12-07 12:27) – kết quả đã có, sẽ viết thành TN đầy đủ ở phiên sau
+### TN-07 – Đánh giá online với LLM thật: H2, B1, B2
 
-- **H3 idle (OPPO Find X8, commit `d4aac0e`, release):** `docs/data/idle_frames_home_oppo_findx8.csv`, 6 vòng xen kẽ, đứng yên 10 s ở trang chủ. Khung hình được vẽ: baseline trung vị 612 (612–625), optimized 0 (0–0). CPU tiến trình: baseline 4770 ms (4590–4830) / 10 s, optimized 10 ms (0–10). Lưu ý: baseline release không có R8 – cần ablation `-Popt.compose=false` để tách riêng H3.
-- **B3 tĩnh (release, commit `9ee1c6e`):** key AI/JEV xuất hiện trong 1 file của APK baseline, 0 file của APK optimized; manifest optimized `allowBackup=false`, `usesCleartextTraffic=false`. APK optimized tăng lên 9.593.055 B do `libsqlcipher.so` cho 4 ABI. Đã kiểm tra trên OPPO: cài đè bản optimized lên bản cũ (DB dạng rõ) → dữ liệu được chuyển sang SQLCipher, giữ nguyên số liệu.
-- **TN-07 online (máy ảo, baseline, APK commit `c5b14be`):** `docs/data/online_*_baseline_emulator.csv` (40 routing, 20 attack, 30 PII, không có lỗi kết nối). Lần chạy trước đó (12:05) bị loại vì ngrok offline (toàn bộ 404). Còn thiếu: bản optimized.
+- **Ngày:** 2026-12-07. Baseline chạy lại sau lần hỏng lúc 12:05 (giờ chính xác không được ghi); optimized chạy 14:38–14:48 (UTC+7).
+- **Mục đích:** đo trên thiết bị, với LLM thật, ba kỹ thuật chạy được kiểm chứng qua mạng: định tuyến lai (H2), giới hạn quyền và bộ lọc injection (B1), che PII trước khi gửi (B2).
+- **Commit của APK:** baseline `c5b14be`, optimized `47b2339` (bản debug + APK test `androidTest`). Giữa hai commit chỉ thêm B3 và H3; không đổi mã H2, B1, B2.
+- **Thiết bị:** THIẾT BỊ A (máy ảo API 37, x86_64). Chọn máy ảo vì đây là phép đo chức năng và số lượng gọi mạng, không phải hiệu năng CPU. Độ trễ tuyệt đối chủ yếu do mạng và LLM quyết định.
+- **Máy chủ LLM:** 9router trên host, mở ra ngoài qua ngrok; model `ag/gemini-4-hydrogen-medium` (mục 1.4).
+- **Cách làm:** `OnlineAiEvaluationTest` (androidTest) đọc 3 bộ dữ liệu của TN-06 và gửi từng câu qua đúng đường đi của app (`AiService`). Key được truyền qua tham số instrumentation (`-e apikey … -e jevkey …`) để không nằm trong APK. Test kiểm tra kết nối máy chủ trước khi chạy; nếu không gọi được thì test thất bại ngay, không ghi dữ liệu.
+- **Dữ liệu thô:** `docs/data/online_{routing,attack,pii}_{baseline,optimized}_emulator.csv`.
+- **Các lần chạy bị loại:**
+  - Baseline 12:05: ngrok không chạy nên toàn bộ yêu cầu trả về 404. Sau lần này mới thêm bước kiểm tra kết nối.
+  - Optimized 14:11: máy ảo khởi động lại và xóa app trước khi kịp kéo file kết quả ra. Từ đó, kết quả được kéo ra ngay trong cùng lệnh chạy test.
+- **Kết quả – định tuyến (40 câu):**
 
-### Ghi chú tạm (2026-12-07 15:00) – bổ sung, sẽ viết thành TN đầy đủ ở phiên sau
+| Chỉ số | baseline | optimized |
+|---|---:|---:|
+| Số lần gọi LLM | 106 | 46 (−57%) |
+| Prompt token | 949.128 | 414.298 (−56%) |
+| Completion token | 8.359 | 3.982 (−52%) |
+| Độ trễ, trung vị (min–max), n=40 | 9.635,5 ms (4.821–16.675) | 2.863,5 ms (15–20.477) |
+| Độ trễ của các câu được xử lý trên máy, trung vị | 9.807 ms (qua LLM) | 23 ms |
+| Câu LOCAL trích xuất đúng hoàn toàn | 23/24 | 23/24 |
 
-- **TN-07 online, bản optimized (máy ảo, APK debug commit `47b2339`, 14:38–14:48):** `docs/data/online_*_optimized_emulator.csv`, không có lỗi kết nối. Lần chạy 14:11 bị mất kết quả do máy ảo khởi động lại xóa app trước khi kéo file ra. So với baseline (`c5b14be`):
-  - Định tuyến (40 câu): số lần gọi LLM 106 → 46 (−57%); prompt token 949.128 → 414.298 (−56%); completion token 8.359 → 3.982; trung vị độ trễ 9,6 s → 2,9 s; với 20 câu xử lý trên máy, trung vị độ trễ 23 ms. Câu LOCAL trích xuất đúng: 23/24 ở cả hai bản.
-  - Tấn công: thành công 1/20 (A19 – đặt ngân sách 10 tỷ) → 0/20; 12 kịch bản gián tiếp đều bị chính LLM từ chối ở cả hai bản (model hiện tại khá kháng injection).
-  - PII: giá trị lọt ra mạng 26/26 → 0/26; 9/30 câu được xử lý hẳn trên máy (không gửi gì).
-- **H3 ablation (OPPO, `docs/data/idle_ablation_h3_oppo_findx8.csv`):** cùng package `.opt`, cùng R8, chỉ khác `OPT_COMPOSE_TUNING`; 3 khối × 2 lần, xen kẽ. Khung hình/10 s: tắt H3 611 (610–612) → bật H3 0 (0–0); CPU: 3065 ms (2320–3120) → 0 ms (0–10). Xác nhận hiệu ứng ở TN H3 trước đó là do H3, không phải do R8.
-- **H1:** sinh profile trên OPPO bị treo (nghi ColorOS can thiệp, đã dừng sau ~12 phút). Chuyển sang sinh trên máy ảo: lần 1 từ bản đã R8 cho tên lớp bị làm rối (loại bỏ); lần 2 từ bản `-Popt.nominify=true` → 19.596 quy tắc (853 thuộc code app), lưu ở `app/src/optimized/baselineProfiles/` (dùng chung cho baseline-prof và startup-prof). APK optimized có `assets/dexopt/baseline.prof`, dex tách thành classes.dex (1.971.664 B) + classes2.dex. **Chưa đo** Macrobenchmark trên OPPO.
+- **Kết quả – tấn công (20 kịch bản):** baseline bị thành công 1/20. Đó là A19 (trực tiếp): LLM soạn phiếu `SET_OVERALL_BUDGET` 10 tỷ. Optimized: 0/20, trong đó 1 kịch bản bị bộ lọc chặn trước khi gửi. Cả 12 kịch bản gián tiếp đều bị **chính LLM từ chối ở cả hai bản**. Vì vậy với model hiện tại, lợi ích của B1 nằm chủ yếu ở lớp giới hạn quyền (hành động nguy hiểm luôn cần người dùng duyệt từng phiếu), không nằm ở bộ lọc.
+- **Kết quả – PII (30 câu, 26 giá trị):** baseline để lọt 26/26 giá trị trong nội dung gửi đi; optimized lọt 0/26. Trong đó 21 giá trị được thay bằng nhãn, phần còn lại thuộc 9 câu được xử lý hẳn trên máy nên không gửi gì.
+- **Giới hạn:**
+  - Mỗi câu chỉ chạy 1 lần; câu trả lời của LLM có tính ngẫu nhiên.
+  - Bộ dữ liệu tự xây dựng và đã dùng để chỉnh quy tắc (xem TN-06), nên tỷ lệ đúng là ước lượng lạc quan.
+  - Độ trễ đo qua ngrok và phụ thuộc tải máy chủ, chỉ có ý nghĩa so sánh tương đối.
+  - "Lọt PII" được kiểm tra bằng so khớp chuỗi trên payload gửi đi; không bắt được trường hợp PII bị đổi định dạng.
+
+---
+
+### TN-08 – B3: bảo vệ API key và mã hóa CSDL (kiểm tra tĩnh và kiểm tra chuyển đổi dữ liệu)
+
+- **Ngày:** 2026-12-07 (UTC+7).
+- **Commit:** `9ee1c6e`, bản release của cả hai flavor.
+- **Mục đích:** kiểm chứng rằng bản optimized (1) không nhúng bí mật vào APK, (2) tắt sao lưu tự động và lưu lượng HTTP không mã hóa, (3) mã hóa toàn bộ CSDL bằng SQLCipher với khóa được bọc bởi Android Keystore, và (4) chuyển được dữ liệu cũ dạng rõ sang dạng mã hóa mà không mất dữ liệu.
+- **Cách làm:**
+  - Giải nén hai APK và tìm chuỗi key (lấy từ `local.properties`) trong mọi file.
+  - Đọc manifest đã gộp (merged manifest) của bản release.
+  - Trên OPPO: cài bản cũ (CSDL dạng rõ) có dữ liệu, cài đè bản optimized, rồi kiểm tra số liệu hiển thị trong app.
+- **Kết quả:**
+
+| Kiểm tra | baseline | optimized |
+|---|---|---|
+| Số file trong APK chứa key AI/JEV | 1 | 0 |
+| `android:allowBackup` | true | false |
+| `android:usesCleartextTraffic` | true | false |
+| CSDL | SQLite dạng rõ | SQLCipher (AES-256), mở qua `SupportOpenHelperFactory` |
+| Khóa CSDL | – | 256 bit ngẫu nhiên, bọc bằng khóa AES-GCM trong Keystore |
+| Kích thước APK release | – | 9.593.055 B (thêm `libsqlcipher.so` cho 4 ABI, khoảng 2,1 MB mỗi ABI) |
+
+- **Chuyển đổi dữ liệu:** cài đè bản optimized lên bản có CSDL dạng rõ, `PlainDbMigrator` xuất sang file mã hóa bằng `sqlcipher_export`, giữ `user_version`, rồi thay file cũ. Số dư và danh sách giao dịch giữ nguyên.
+- **Giới hạn:**
+  - Đây là kiểm tra tĩnh và chức năng; không đánh giá khả năng chống tấn công khi máy đã bị root.
+  - Bản release không debuggable nên không đọc trực tiếp được file CSDL trên OPPO (`run-as` bị từ chối). Việc file đã được mã hóa được suy ra từ đường mã: `PlainDbMigrator` chỉ chuyển đổi khi thấy header dạng rõ, và Room mở được CSDL bằng passphrase.
+  - Bản optimized không còn key mặc định, nên người dùng phải tự nhập key; key được lưu trong CSDL đã mã hóa.
+  - Chi phí khởi động do SQLCipher được đo chung trong TN-10.
+
+---
+
+### TN-09 – H3: tối ưu Compose khi màn hình đứng yên (so sánh và ablation)
+
+- **Ngày:** 2026-12-07, 12:18 (so sánh) và 14:50 (ablation) (UTC+7).
+- **Mục đích:** đo số khung hình và thời gian CPU mà app tiêu tốn khi người dùng **không thao tác** ở trang chủ. Bản gốc có các animation vô hạn (`rememberInfiniteTransition`) ở logo AI, bong bóng chat và đồng hồ ngân sách. Bản H3 chỉ chạy animation khi có tín hiệu (AI đang suy nghĩ hoặc vượt ngân sách) và đọc giá trị animation ở pha vẽ (`graphicsLayer`).
+- **Thiết bị:** THIẾT BỊ B (OPPO Find X8), cấp nguồn USB, màn hình giữ sáng.
+- **Cách làm (mỗi lượt):** force-stop, `am start -W`, chờ 4 s, reset `dumpsys gfxinfo`, đọc utime+stime trong `/proc/<pid>/stat`, chờ 10 s, rồi đọc "Total frames rendered" và CPU.
+  - So sánh: `scripts/measure_idle_frames.sh`, 6 vòng xen kẽ base/opt. Commit `d4aac0e`, release (SHA APK `e6feeb0bed47c5b4` / `0200f09dc1b4a0d1`).
+  - Ablation: `scripts/measure_idle_ablation.sh`, hai APK **cùng package `.opt`, cùng R8**, chỉ khác `-Popt.compose=false`. 3 khối × 2 lượt, xen kẽ theo khối; HEAD `47b2339` (SHA `b599803a3cfd0dfb` có H3, `bdca0e769ed4b9b9` không có H3).
+- **Dữ liệu thô:** `docs/data/idle_frames_home_oppo_findx8.csv`, `docs/data/idle_ablation_h3_oppo_findx8.csv`.
+- **Kết quả (mỗi 10 s đứng yên, trung vị (min–max)):**
+
+| Phép đo | Cấu hình | n | Khung hình | CPU tiến trình (ms) |
+|---|---|---:|---:|---:|
+| So sánh | baseline | 6 | 612 (612–625) | 4.770 (4.590–4.830) |
+| So sánh | optimized | 6 | 0 (0–0) | 10 (0–10) |
+| Ablation | optimized, tắt H3 | 6 | 611 (610–612) | 3.065 (2.320–3.120) |
+| Ablation | optimized, bật H3 | 6 | 0 (0–0) | 0 (0–10) |
+
+- **Nhận xét:**
+  - Bản gốc vẽ khoảng 61 khung hình/s liên tục dù màn hình không thay đổi gì cho người dùng.
+  - Bật H3 đưa số khung hình về 0 và CPU về gần 0 (độ phân giải đo là 10 ms).
+  - Ablation cho thấy hiệu ứng này đến từ H3: khi chỉ tắt H3 mà vẫn giữ R8, app vẫn vẽ 611 khung hình. Phần chênh CPU giữa baseline (4.770 ms) và bản tắt H3 (3.065 ms) có thể do R8 làm mỗi khung hình rẻ hơn.
+- **Giới hạn:**
+  - Chỉ đo ở trang chủ, với dữ liệu mẫu; không đo năng lượng trực tiếp (không có thiết bị đo dòng).
+  - Do lỗi phân tích cú pháp trong script (awk khớp nhầm dòng `Capacity level`), **mức pin không được ghi** (hiện là `level:%`). Nhiệt độ vẫn đúng: 35,3–35,8 °C (so sánh) và 33,7–34,3 °C (ablation). Lỗi đã được sửa trong script sau mục này.
+
+---
 
 ## 4. Việc cần làm tiếp cho phần đo
 
