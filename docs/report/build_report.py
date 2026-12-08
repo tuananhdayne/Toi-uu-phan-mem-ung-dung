@@ -301,8 +301,7 @@ def build(template, out):
     b = Builder(template)
     b.cover("TỐI ƯU PHẦN MỀM ỨNG DỤNG",
             ["TỐI ƯU HIỆU NĂNG VÀ BẢO MẬT CHO ỨNG DỤNG", "QUẢN LÝ TÀI CHÍNH CÁ NHÂN TÍCH HỢP", "TRỢ LÝ AI TRÊN ANDROID"],
-            "[Tên giảng viên]", "Nhóm [..]",
-            ["Nguyễn Đình Tuấn Anh - [Mã SV]", "[Họ tên] - [Mã SV]", "[Họ tên] - [Mã SV]", "[Họ tên] - [Mã SV]"])
+            "", "", [])  # thông tin GV/nhóm/thành viên để trống, điền tay
     imgs = charts()
     SS = os.path.join(ROOT, "docs", "screenshots")
 
