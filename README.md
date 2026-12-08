@@ -50,7 +50,7 @@ Chi tiết thiết kế, kịch bản kiểm chứng và phương pháp đo đư
 | **H2** | Định tuyến AI lai | 40 câu: gọi LLM 106 → 46, prompt token 949k → 414k, câu đơn giản 9,8 s → 23 ms, độ chính xác giữ nguyên 23/24 | TN-06, TN-07 |
 | **H3** | Animation chỉ chạy khi có tín hiệu (Compose) | Đứng yên 10 s: 612 → 0 khung hình, CPU 4.770 → 10 ms (ablation xác nhận do H3) | TN-09 |
 | **B1** | Chống prompt injection, giới hạn quyền agent | Tấn công thành công 1/20 → 0/20 | TN-06, TN-07 |
-| **B2** | Che PII trên máy | PII rời thiết bị 26/26 → 0/26, không che nhầm số tiền | TN-06, TN-07 |
+| **B2** | Che PII trên máy | PII trong payload gửi LLM và JEV: 26/26 → 0/26 (sau đính chính TN-11), không che nhầm số tiền | TN-06, TN-07, TN-11 |
 | **B3** | Bỏ API key khỏi APK, SQLCipher + Keystore | Key trong APK 1 → 0; CSDL mã hóa; khóa raw thay PBKDF2 (TTID 557 → 198 ms) | TN-08, TN-10 |
 
 Báo cáo (.docx, khuôn KMA) được sinh từ dữ liệu thô bằng `docs/report/build_report.py`.

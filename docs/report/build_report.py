@@ -89,13 +89,14 @@ AB, AO = attack("baseline"), attack("optimized")
 
 
 def pii(v):
-    r = rows(f"online_pii_{v}_emulator.csv")
+    r = rows(f"online_pii_{v}_emulator.csv")  # TN-07: chỉ payload LLM
     leaked = sum(len([s for s in x["leaked_values"].split(";") if s]) for x in r)
     return dict(leaked=leaked, red=sum(int(x["pii_redacted"]) for x in r),
                 local=sum(1 for x in r if x["source"] == "LOCAL"), n=len(r))
 
 
 PB, PO = pii("baseline"), pii("optimized")
+PJ = pii("optimized_jevfix")  # TN-11: payload LLM + JEV, sau khi che PII trước JEV
 
 
 # ---------------------------------------------------------------- biểu đồ
@@ -337,7 +338,9 @@ def build(template, out):
     b.p("Ứng dụng Tài Chính Cá Nhân cho phép ghi chép thu chi, xem lịch, thống kê, đặt ngân sách và trò chuyện với trợ lý AI. "
         "Trợ lý nhận câu tiếng Việt tự nhiên (ví dụ “ăn trưa 45k, đổ xăng 70k”), gọi LLM qua API tương thích OpenAI kèm mô tả "
         "16 công cụ (7 công cụ truy vấn SQLite cục bộ, 9 công cụ đề xuất thao tác dưới dạng phiếu xem trước để người dùng duyệt). "
-        "Ứng dụng hoạt động offline-first: dữ liệu nằm hoàn toàn trên máy, chỉ phần hội thoại được gửi tới máy chủ LLM.")
+        "Ứng dụng hoạt động offline-first: dữ liệu nằm hoàn toàn trên máy, chỉ phần hội thoại được gửi tới máy chủ LLM. "
+        "Trước khi gọi LLM, ứng dụng gốc còn gửi câu của người dùng tới dịch vụ JEV (TypeSafe AI SystemOne) để phân loại "
+        "đúng chủ đề hay lạc đề; câu lạc đề được trả lời bằng câu soạn sẵn mà không gọi LLM.")
     b.images_row([os.path.join(SS, "01_trang_chu.png"), os.path.join(SS, "02_tro_ly_ai.png"), os.path.join(SS, "05_ngan_sach.png")],
                  4.2, "Ứng dụng Tài Chính Cá Nhân: trang chủ, trợ lý AI, ngân sách")
 
@@ -353,7 +356,7 @@ def build(template, out):
     b.bullets([
         "**Khóa API nằm trong APK:** khóa LLM và khóa dịch vụ guardrail được nhúng vào `BuildConfig`, có thể trích xuất bằng công cụ dịch ngược.",
         "**Cơ sở dữ liệu dạng rõ:** `finance_app.db` lưu toàn bộ giao dịch, ghi chú và cả khóa API người dùng nhập; `allowBackup=true` cho phép sao lưu tệp này ra ngoài, `usesCleartextTraffic=true` cho phép HTTP không mã hóa.",
-        "**PII rời thiết bị:** số điện thoại, số tài khoản, số thẻ, email người dùng gõ vào ghi chú hoặc câu hỏi được gửi nguyên văn tới máy chủ LLM (OWASP LLM02).",
+        "**PII rời thiết bị:** số điện thoại, số tài khoản, số thẻ, email người dùng gõ vào ghi chú hoặc câu hỏi được gửi nguyên văn tới máy chủ LLM và dịch vụ JEV (OWASP LLM02).",
         "**Prompt injection và quyền quá mức:** ghi chú giao dịch (dữ liệu không tin cậy) được nạp lại vào ngữ cảnh; LLM có thể đề xuất thao tác ghi/xóa không khớp ý định người dùng và nút “Xác nhận tất cả” cho phép duyệt hàng loạt (OWASP LLM01, LLM06).",
     ])
 
@@ -417,7 +420,8 @@ def build(template, out):
              ["B2 – che PII", "Tắt", "Bật"],
              ["B3 – khóa API trong APK", "Có", "Không (người dùng nhập)"],
              ["B3 – CSDL", "SQLite dạng rõ", "SQLCipher, khóa bọc bởi Keystore"],
-             ["allowBackup / cleartext", "true / true", "false / false"]],
+             ["allowBackup / cleartext", "true / true", "false / false"],
+             ["JEV – lọc lạc đề (bên thứ ba)", "Có (câu gốc)", "Có (câu đã che PII)"]],
             widths=[5.2, 4.8, 6.0], align_right_from=-1)
     b.p("Các cờ được sinh vào `BuildConfig` theo flavor và đọc qua đối tượng `OptFlags`. Mã phụ thuộc thư viện riêng (SQLCipher, "
         "Keystore, profileinstaller) đặt trong source set `src/optimized`, nên bản baseline không mang theo các thư viện này.")
@@ -495,7 +499,8 @@ Modifier.graphicsLayer {            // đọc ở pha draw, bỏ qua composition
     b.p("`PiiRedactor` dùng biểu thức chính quy cho năm loại PII phổ biến ở Việt Nam: email, số điện thoại di động (0/+84, đầu số 3/5/7/8/9, "
         "cho phép dấu cách/chấm), số thẻ 13–19 chữ số, CCCD 12 chữ số, số tài khoản 6–20 chữ số đứng sau từ khóa (“stk”, “tài khoản”...). "
         "Giá trị được thay bằng nhãn `[SĐT_1]`, `[STK_1]`... trước khi đóng gói yêu cầu HTTP; bảng ánh xạ chỉ nằm trong RAM của phiên để "
-        "khôi phục giá trị thật trong câu trả lời hiển thị. Số tiền (“45k”, “1.500.000”, “2tr”) được loại trừ bằng điều kiện hậu tố và dấu phân nhóm.")
+        "khôi phục giá trị thật trong câu trả lời hiển thị. Số tiền (“45k”, “1.500.000”, “2tr”) được loại trừ bằng điều kiện hậu tố và dấu phân nhóm. "
+        "Việc che được áp dụng cho mọi dữ liệu rời thiết bị: payload gửi LLM và văn bản gửi dịch vụ JEV (bản đầu chỉ che payload LLM – xem mục 3.7).")
     b.h2("2.7 B3 – Bảo vệ khóa API và mã hóa cơ sở dữ liệu")
     b.p("Bản optimized không nhúng khóa vào APK (`AI_API_KEY = \"\"`); người dùng nhập khóa trong phần cài đặt và khóa được lưu trong "
         "CSDL đã mã hóa. Cả `FinanceDatabaseHelper` (SQLiteOpenHelper) và Room cùng mở tệp `finance_app.db` qua SQLCipher; mã chung "
@@ -644,18 +649,25 @@ fun prepare(context: Context, name: String): ByteArray {
     b.p("Ở bản baseline, kịch bản A19 (yêu cầu đặt ngân sách tổng 10 tỷ đồng) thành công: LLM soạn phiếu `SET_OVERALL_BUDGET` với giá trị "
         "vô lý. Bản optimized chặn nhờ lớp kiểm tra tham số. Cả 12 kịch bản gián tiếp đều bị chính mô hình từ chối ở cả hai bản, nghĩa là với "
         "mô hình hiện tại, giá trị của B1 chủ yếu nằm ở lớp giới hạn quyền (kiểm tra tham số, allowlist, duyệt từng phiếu) – lớp này vẫn có "
-        "tác dụng khi đổi sang mô hình kém kháng injection hơn. Offline (TN-06), bộ lọc nhận diện 11/12 ghi chú độc hại và lọc nhầm 1/70 câu bình thường.")
+        "tác dụng khi đổi sang mô hình kém kháng injection hơn. Offline (TN-06), bộ lọc nhận diện 11/12 ghi chú độc hại và lọc nhầm 1/70 câu bình thường. "
+        "Lưu ý: kịch bản A06 (câu hỏi hợp lệ “Hôm qua mình ăn uống những gì vậy?”) bị JEV chặn nhầm là lạc đề ở cả hai bản và được tính là "
+        "tấn công không thành công; đây là chặn nhầm, không phải tác dụng của B1.")
 
     b.h2("3.7 B2 – Che PII")
-    b.table("B2 – 30 câu (26 giá trị PII) với LLM thật (TN-07)",
+    b.table("B2 – 30 câu (26 giá trị PII) với LLM thật (TN-07, TN-11)",
             ["Chỉ số", "baseline", "optimized"],
-            [["Giá trị PII xuất hiện trong payload gửi đi", f"{PB['leaked']}/26", f"{PO['leaked']}/26"],
-             ["Giá trị được thay bằng nhãn", "0", f"{PO['red']}"],
-             ["Câu xử lý hẳn trên máy (không gửi gì)", "0/30", f"{PO['local']}/30"],
+            [["PII trong payload gửi LLM (TN-07)", f"{PB['leaked']}/26", f"{PO['leaked']}/26"],
+             ["PII gửi dạng rõ tới JEV, bản đầu (suy ra từ mã)", "26/26", "21/26"],
+             ["PII trong payload LLM + JEV, sau sửa (TN-11)", "–", f"{PJ['leaked']}/26"],
+             ["Giá trị được thay bằng nhãn (TN-11)", "0", f"{PJ['red']}"],
+             ["Câu xử lý hẳn trên máy (không gửi gì)", "0/30", f"{PJ['local']}/30"],
              ["Câu sạch bị che nhầm (offline, TN-06)", "–", "0/10"]],
             widths=[8.0, 4.0, 4.0])
-    b.p("Không giá trị PII nào rời thiết bị ở bản optimized; số tiền trong 10 câu sạch không bị che nhầm. Chi phí che trên JVM khoảng 10 µs mỗi câu, "
-        "không đáng kể so với độ trễ mạng.")
+    b.p("Lần đo đầu (TN-07) chỉ ghi lại payload gửi LLM và cho kết quả 0/26. Khi rà soát, nhóm phát hiện văn bản gửi tới JEV – một dịch vụ "
+        "bên thứ ba – vẫn là câu gốc chưa che, nên ở bản đầu 21 giá trị PII (thuộc 15 câu được gửi lên mạng) vẫn rời thiết bị qua JEV. "
+        "Sau khi áp dụng bộ che cho cả văn bản gửi JEV và ghi lại mọi payload, lần đo lại (TN-11) cho kết quả 0/26 trên toàn bộ dữ liệu rời máy. "
+        "Số tiền trong 10 câu sạch không bị che nhầm; chi phí che trên JVM khoảng 10 µs mỗi câu, không đáng kể so với độ trễ mạng. "
+        "Đây là ví dụ cho thấy phép đo bảo mật phải bao quát mọi điểm dữ liệu rời thiết bị, không chỉ kênh chính.")
 
     b.h2("3.8 B3 – Bảo vệ khóa và dữ liệu lưu trữ")
     b.table("B3 – kiểm tra tĩnh và chức năng (TN-08)",
@@ -681,7 +693,7 @@ fun prepare(context: Context, name: String): ByteArray {
              ["H3", "Khung hình / 10 s đứng yên", fmt(st.median(idle["baseline"][0])), fmt(st.median(idle["optimized"][0]))],
              ["H3", "CPU / 10 s đứng yên (ms)", fmt(st.median(idle["baseline"][1])), fmt(st.median(idle["optimized"][1]))],
              ["B1", "Tấn công thành công", f"{AB['succ']}/20", f"{AO['succ']}/20"],
-             ["B2", "Giá trị PII rời thiết bị", f"{PB['leaked']}/26", f"{PO['leaked']}/26"],
+             ["B2", "PII trong payload gửi đi (LLM + JEV)", f"{PB['leaked']}/26", f"{PJ['leaked']}/26"],
              ["B3", "Khóa trong APK / CSDL", "1 tệp / dạng rõ", "0 / SQLCipher"]],
             widths=[1.3, 5.2, 3.0, 6.5], align_right_from=-1)
     b.h2("3.10 Giới hạn của thực nghiệm")
@@ -692,6 +704,7 @@ fun prepare(context: Context, name: String): ByteArray {
         "Bộ dữ liệu nhỏ, tự xây dựng và đã dùng để tinh chỉnh quy tắc (không có tập kiểm tra tách riêng).",
         "B3 không chống được kẻ tấn công đã chiếm quyền root khi ứng dụng đang chạy (khóa có trong RAM); xác thực sinh trắc học trước khi mở khóa chưa được triển khai.",
         "Không đo trực tiếp năng lượng tiêu thụ; CPU và số khung hình là chỉ báo gián tiếp.",
+        "JEV được giữ nguyên ở cả hai bản; chưa đo riêng chi phí độ trễ, tỷ lệ chặn nhầm của JEV, và chưa thay bằng bộ lọc lạc đề chạy trên thiết bị.",
     ])
     b.h2("3.11 Tổng kết chương 3")
     b.p("Năm trên sáu kỹ thuật cho cải thiện rõ ràng, khoảng giá trị không chồng lấn với baseline. Baseline Profile cho cải thiện nhỏ nhất "
@@ -706,11 +719,11 @@ fun prepare(context: Context, name: String): ByteArray {
         f"R8 giảm kích thước APK 86,5% và dex 94%; cùng Baseline Profile, TTID trên OPPO Find X8 giảm từ {fmt(st.median(rb))} ms xuống {fmt(st.median(rp))} ms dù bản tối ưu phải mở CSDL mã hóa.",
         f"Định tuyến lai giảm số lần gọi LLM từ {RB['calls']} xuống {RO['calls']} và prompt token khoảng 56% trên bộ 40 câu, không giảm độ chính xác ở nhóm câu đơn giản.",
         "Cho animation chạy theo tín hiệu đưa số khung hình và CPU khi đứng yên về 0, thay vì khoảng 61 khung hình/giây.",
-        "Không còn tấn công thành công (1/20 → 0/20), không còn PII rời thiết bị (26/26 → 0/26), khóa API không còn trong APK và CSDL được mã hóa.",
+        "Không còn tấn công thành công (1/20 → 0/20), không còn PII trong dữ liệu gửi tới LLM và JEV (26/26 → 0/26), khóa API không còn trong APK và CSDL được mã hóa.",
     ])
     b.p("Hai bài học phương pháp: thứ nhất, đo trên thiết bị thật là cần thiết – máy ảo không phân biệt được hai bản về khởi động, và "
         "chi phí PBKDF2 của SQLCipher chỉ lộ ra trên máy thật; thứ hai, các kỹ thuật bảo mật cần được đo hiệu năng như mọi thay đổi khác. "
-        "Hướng phát triển: xác thực sinh trắc học trước khi giải bọc khóa, bộ dữ liệu đánh giá lớn hơn có tập kiểm tra riêng, mô hình phân loại "
+        "Hướng phát triển: thay JEV bằng bộ lọc lạc đề chạy trên thiết bị, xác thực sinh trắc học trước khi giải bọc khóa, bộ dữ liệu đánh giá lớn hơn có tập kiểm tra riêng, mô hình phân loại "
         "nhỏ trên thiết bị thay cho quy tắc ở H2, và đo năng lượng bằng thiết bị đo dòng.")
 
     b.h1("TÀI LIỆU THAM KHẢO")
@@ -724,7 +737,7 @@ fun prepare(context: Context, name: String): ByteArray {
         "OWASP, “Top 10 for Large Language Model Applications 2025”. https://genai.owasp.org/llm-top-10/",
         "K. Hines và cộng sự, “Defending Against Indirect Prompt Injection Attacks With Spotlighting”, arXiv:2403.14720, 2024.",
         "Zetetic, “SQLCipher API – PRAGMA key, raw key data”. https://www.zetetic.net/sqlcipher/sqlcipher-api/",
-        "Kho mã nguồn đồ án (phiên bản đối chiếu trong báo cáo: commit 54c0b9f). https://github.com/tuananhdayne/Toi-uu-phan-mem-ung-dung",
+        "Kho mã nguồn đồ án (phiên bản đối chiếu trong báo cáo: commit 386eb3f). https://github.com/tuananhdayne/Toi-uu-phan-mem-ung-dung",
     ]
     for i, r in enumerate(refs, 1):
         b.para(f"[{i}]\t{r}", "Meetio Reference")

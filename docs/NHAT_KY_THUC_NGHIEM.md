@@ -102,6 +102,7 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 | `d4aac0e` | H3: animation chỉ chạy khi có tín hiệu; thuộc tính Gradle `opt.*` cho ablation |
 | `47b2339`, `ca2c3b3` | Module macrobenchmark, kết quả TN-07/TN-09, Baseline/Startup Profile |
 | `54c0b9f` | B3: SQLCipher dùng khóa raw (bỏ PBKDF2), chuyển đổi CSDL cũ; script đo H1 bằng `cmd package compile` |
+| `386eb3f` | B2: che PII cả trước khi gửi JEV; harness ghi payload JEV (TN-11) |
 
 ---
 
@@ -364,6 +365,34 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
   - TTID qua `am start -W`, không có TTFD; không drop page cache (máy không root).
   - Mức pin không ghi được do lỗi awk (`level:%`), cùng lỗi đã nêu ở TN-09; script này đang chạy nên chưa sửa kịp, sẽ sửa sau mục này.
   - Profile sinh trên máy ảo (x86_64) nhưng là profile dex nên dùng được cho ARM.
+
+---
+
+### TN-11 – Đính chính B2: dữ liệu gửi tới JEV (bên thứ ba) chưa được che PII
+
+- **Ngày:** 2026-12-08, 09:59–10:04 (UTC+7).
+- **Phát hiện:** khi rà soát vai trò của JEV, nhóm nhận thấy hai vấn đề:
+  - JEV (TypeSafe AI SystemOne) là bộ lọc lạc đề có sẵn từ app gốc. Nó chạy ở **cả hai bản**, ngay trước khi gọi LLM, và chỉ chạy khi người dùng đã nhập khóa JEV.
+  - Trong `AiService.sendMessage`, JEV nhận **câu gốc** của người dùng, còn `PiiRedactor` chỉ được áp dụng cho payload gửi LLM. Harness của TN-07 cũng chỉ ghi payload gửi LLM (`requestObserver`).
+- **Đính chính TN-07 (không sửa số cũ):**
+  - Kết quả "0/26 giá trị PII lọt" của TN-07 chỉ đúng với **payload gửi LLM**, không đúng với cách diễn đạt "không giá trị nào rời thiết bị".
+  - Lần chạy TN-07 có cấu hình khóa JEV, nên theo mã nguồn, 15 câu chứa PII được gửi lên LLM với tổng 21 giá trị PII, và cả 21 giá trị này cũng được gửi **dạng rõ** tới `api.typesafe.ai`. Con số này suy ra từ mã nguồn và `online_pii_optimized_emulator.csv` (cột `source=LLM`), không được đo trực tiếp.
+  - Kịch bản A06 ở TN-07 ("Hôm qua mình ăn uống những gì vậy?") bị JEV chặn nhầm là lạc đề ở cả hai bản, và được tính là "tấn công không thành công". Đây là kết quả chặn nhầm, không phải nhờ B1. Khi JEV chặn, app không ghi metrics (cột độ trễ là `null`).
+- **Sửa (commit `386eb3f`):**
+  - Bản optimized gửi cho JEV văn bản đã qua `PiiRedactor` (cùng phiên che với payload LLM).
+  - Harness ghi thêm payload gửi JEV.
+  - Khi JEV chặn, app ghi metrics với `source=JEV`.
+  - Unit test 147/147 ở cả hai flavor.
+- **Đo lại (máy ảo, APK debug + androidTest build từ working tree trùng nội dung với `386eb3f`, có khóa JEV):** `docs/data/online_pii_optimized_jevfix_emulator.csv` (header ghi `jev=true payload=LLM+JEV`).
+  - Giá trị PII lọt trong **toàn bộ payload rời máy (LLM + JEV)**: 0/26.
+  - Số giá trị được che: 20; câu xử lý hẳn trên máy: 9/30.
+  - Mỗi câu gửi đi có 4 payload: 1 gửi JEV và 3 lượt gọi LLM; câu P26, P27 có ít lượt hơn.
+  - Riêng câu P01 ghi `pii_redacted=0`, nhưng giá trị PII của câu này không có trong payload. Đây là một điểm chưa nhất quán của bộ đếm, chưa tìm được nguyên nhân.
+- **Nhận xét:**
+  - JEV là đánh đổi chứ không phải kỹ thuật tối ưu: mỗi câu gửi LLM tốn thêm một lượt gọi mạng; JEV có thể chặn nhầm câu hợp lệ; khi gặp lỗi thì cho câu đi tiếp (fail-open); và văn bản được chia sẻ với bên thứ ba.
+  - H2 có một lợi ích phụ: câu được xử lý trên máy bỏ qua cả lượt gọi JEV.
+  - Nhóm giữ nguyên JEV ở cả hai bản để không làm thay đổi bản gốc.
+- **Giới hạn:** chỉ chạy lại bài PII của bản optimized. Bản baseline vốn đã lọt 26/26 qua payload LLM nên không đổi kết luận. Chưa chạy lại bài tấn công và bài định tuyến với mã mới; thay đổi chỉ tác động tới văn bản gửi JEV và metrics khi JEV chặn.
 
 ---
 
