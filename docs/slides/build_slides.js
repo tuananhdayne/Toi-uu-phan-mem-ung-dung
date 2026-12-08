@@ -1,6 +1,6 @@
 // Sinh bộ slide thuyết trình (mẫu A – tối giản).
-// Cách chạy:  npm i pptxgenjs@3  &&  node docs/slides/build_slides.js docs/slides/Slide_ToiUu_PhanMem.pptx
-// Số liệu lấy từ báo cáo (docs/report) – nếu đo lại thì sửa ở đây.
+// Cách chạy (ở thư mục gốc repo):  npm install --prefix docs/slides  &&  node docs/slides/build_slides.js docs/slides/Slide_ToiUu_PhanMem.pptx
+// Số liệu lấy từ báo cáo (docs/report) – nếu đo lại thì sửa ở đây. Lời thuyết trình: sửa trong LOI_THUYET_TRINH.md.
 const path = require("path");
 const P = require("pptxgenjs");
 const OUT = process.argv[2] || path.join(__dirname, "Slide_ToiUu_PhanMem.pptx");
@@ -14,20 +14,20 @@ const p = new P();
 p.layout = "LAYOUT_WIDE";
 p.title = TITLE;
 let n = 0;
+const ALL = []; // mọi slide theo thứ tự, để gắn lời thuyết trình
 
 // ---------- tiện ích
 function txt(s, text, o) { s.addText(text, Object.assign({ fontFace: F, color: INK, margin: 0, valign: "top" }, o)); }
 function rule(s, x, y, w, color = INK, width = 1.5) { s.addShape("line", { x, y, w, h: 0, line: { color, width } }); }
 
 function slide(section, title, sub, notes) {
-  const s = p.addSlide(); n++;
+  const s = p.addSlide(); n++; ALL.push(s);
   s.background = { color: "FFFFFF" };
   txt(s, section.toUpperCase(), { x: X0, y: 0.45, w: 8, h: 0.3, fontSize: 11, bold: true, color: RED, charSpacing: 2 });
   txt(s, title, { x: X0, y: 0.8, w: CW, h: 0.75, fontSize: 30, bold: true });
   if (sub) txt(s, sub, { x: X0, y: 1.5, w: CW, h: 0.4, fontSize: 14, color: MU });
   txt(s, String(n), { x: W - X0 - 1, y: H - 0.55, w: 1, h: 0.3, fontSize: 11, color: MU, align: "right" });
   txt(s, "Tối ưu phần mềm ứng dụng", { x: X0, y: H - 0.55, w: 5, h: 0.3, fontSize: 11, color: MU });
-  if (notes) s.addNotes(notes);
   return s;
 }
 
@@ -81,7 +81,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 1. Bìa
 {
-  const s = p.addSlide(); n++;
+  const s = p.addSlide(); n++; ALL.push(s);
   s.background = { color: "FFFFFF" };
   s.addShape("rect", { x: 0, y: 0, w: 0.28, h: H, fill: { color: RED }, line: { color: RED, width: 0 } });
   txt(s, "BÁO CÁO MÔN TỐI ƯU PHẦN MỀM ỨNG DỤNG", { x: X0, y: 0.75, w: 9, h: 0.4, fontSize: 13, bold: true, color: RED, charSpacing: 2 });
@@ -441,7 +441,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 18. Cảm ơn
 {
-  const s = p.addSlide(); n++;
+  const s = p.addSlide(); n++; ALL.push(s);
   s.background = { color: "FFFFFF" };
   s.addShape("rect", { x: 0, y: 0, w: 0.28, h: H, fill: { color: RED }, line: { color: RED, width: 0 } });
   txt(s, "Cảm ơn thầy cô và các bạn đã lắng nghe", { x: X0, y: 1.9, w: 10, h: 1.8, fontSize: 44, bold: true, valign: "bottom" });
@@ -451,4 +451,21 @@ function table(s, x, y, colW, rows, o = {}) {
     { x: X0, y: 4.7, w: 11, h: 0.4, fontSize: 14, color: MU });
 }
 
-p.writeFile({ fileName: OUT }).then(f => console.log("da ghi", f, "|", n, "slide"));
+// ---------- lời thuyết trình: đọc từ LOI_THUYET_TRINH.md, đưa vào ghi chú slide
+const MD = require("fs").readFileSync(path.join(__dirname, "LOI_THUYET_TRINH.md"), "utf8");
+const SCRIPT = [];
+for (const part of MD.split(/^## /m).slice(1)) {
+  const nl = part.indexOf("\n");
+  const head = part.slice(0, nl).trim(), body = part.slice(nl + 1).trim();
+  const m = head.match(/^Slide\s+(\d+)\s*·\s*(.+?)\s*\((\d+):(\d{2})\)$/);
+  if (!m) continue; // ví dụ phần "Câu hỏi có thể gặp"
+  if (+m[1] !== SCRIPT.length + 1) throw new Error(`LOI_THUYET_TRINH.md: "Slide ${m[1]}" sai thứ tự, cần Slide ${SCRIPT.length + 1}`);
+  SCRIPT.push({ t: +m[3] * 60 + +m[4], text: body.split(/\n\s*\n/).map(x => x.replace(/\s*\n\s*/g, " ")).join("\n") });
+}
+if (SCRIPT.length !== ALL.length) throw new Error(`LOI_THUYET_TRINH.md có ${SCRIPT.length} slide, bộ slide có ${ALL.length}`);
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+let acc = 0;
+SCRIPT.forEach((sc, i) => { acc += sc.t; ALL[i].addNotes(`[${mmss(sc.t)} · đến ${mmss(acc)}]\n\n${sc.text}`); });
+const words = SCRIPT.reduce((k, sc) => k + sc.text.split(/\s+/).length, 0);
+
+p.writeFile({ fileName: OUT }).then(f => console.log("da ghi", f, "|", n, "slide | tong", mmss(acc), "|", words, "tu"));

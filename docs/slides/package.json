@@ -1,0 +1,8 @@
+{
+  "name": "slides",
+  "private": true,
+  "description": "Sinh slide thuyet trinh: npm install --prefix docs/slides && node docs/slides/build_slides.js",
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}
