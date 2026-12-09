@@ -358,6 +358,7 @@ Tài liệu ghi lại **mọi lần build, đo đạc và kiểm thử** của �
 | optimized (R8 + B3 + profile) | speed-profile | 30 | 198 (175–249) | −29,5% |
 
   Trung vị theo từng vòng (base / opt none / opt bp): 275/232/185, 282/233/190, 275/240/195, 282/291/207, 296/245/203. Thứ tự base > opt none > opt bp đúng ở cả 5 vòng (vòng 4, opt none có trung vị 291 ms, vẫn lớn hơn opt bp). Baseline Profile giảm thêm 42 ms (−17,5%) so với cùng APK không profile.
+  **Đính chính (2026-12-09):** câu "thứ tự base > opt none > opt bp đúng ở cả 5 vòng" ở trên là sai: ở vòng 4, opt none (291 ms) lớn hơn base (282 ms). Đúng là: opt bp < base ở cả 5 vòng; opt none < base ở 4/5 vòng. Số liệu không đổi. So sánh với TN-10a nên dùng tỷ lệ so với baseline cùng phiên: opt bp 557/227 = 2,45 lần (TN-10a) → 198/281 = 0,70 lần (TN-10b), không so trực tiếp 557 với 198 ms.
 - **Nhận xét:**
   - Cùng một APK baseline có trung vị 227 ms ở TN-10a và 281 ms ở TN-10b, hai phiên cách nhau khoảng 10 phút, nhiệt độ tăng dần. Điều này cho thấy cần so sánh trong cùng phiên. Số tuyệt đối giữa các phiên (TN-05, TN-10a, TN-10b) không so sánh trực tiếp với nhau được.
   - Kỹ thuật bảo mật B3 với cấu hình mặc định của thư viện đã xóa hết lợi ích của H1, và chỉ lộ ra khi đo trên máy thật.

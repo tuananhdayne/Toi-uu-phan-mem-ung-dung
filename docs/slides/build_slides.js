@@ -227,7 +227,7 @@ function table(s, x, y, colW, rows, o = {}) {
 // ================= 8. H1 – khởi động
 {
   const s = slide("03 · Hiệu năng · H1", "Khởi động nguội nhanh hơn ở cả 5 vòng đo", "TN-10b · OPPO Find X8 · TTID, n = 30 mỗi cấu hình (5 vòng × 6 lần, xoay vòng thứ tự)",
-    "Đo bằng am start -W. Macrobenchmark không chạy được trên ColorOS vì hệ thống đóng băng tiến trình đo, nên dùng cmd package compile để đặt trạng thái verify hoặc speed-profile. Thứ tự baseline > R8 > R8 + profile đúng ở cả 5 vòng.");
+    "Đo bằng am start -W. Macrobenchmark không chạy được trên ColorOS vì hệ thống đóng băng tiến trình đo, nên dùng cmd package compile để đặt trạng thái verify hoặc speed-profile. R8 + profile nhanh hơn baseline ở cả 5 vòng; riêng bản chỉ R8 chậm hơn baseline ở vòng 4 (291 so với 282 ms).");
   const R = ["Vòng 1", "Vòng 2", "Vòng 3", "Vòng 4", "Vòng 5"];
   s.addChart("bar", [
     { name: "baseline", labels: R, values: [275, 282, 275, 282, 296] },
@@ -255,11 +255,15 @@ function table(s, x, y, colW, rows, o = {}) {
 // ================= 9. H1 – phát hiện PBKDF2
 {
   const s = slide("03 · Hiệu năng · H1", "Phát hiện nhờ đo: SQLCipher làm chậm 2,5 lần", "Bản đầu truyền khóa như mật khẩu → PBKDF2 256.000 vòng cho mỗi kết nối CSDL",
-    "Lần đo đầu bản đầy đủ chậm hơn baseline khoảng 2,5 lần. Nguyên nhân: Room và FinanceDatabaseHelper cùng mở CSDL, mỗi lần mở SQLCipher chạy PBKDF2. Khóa của mình đã là 256 bit ngẫu nhiên nên không cần dẫn xuất: truyền thẳng dạng raw x'...' là đủ an toàn. Kết quả: 557 xuống 198 ms. So sánh chỉ trong cùng phiên vì baseline cũng dao động 227 vs 281 ms do nhiệt độ máy.");
-  txt(s, "TTID trung vị, optimized có profile (ms)", { x: X0, y: 2.15, w: 7, h: 0.35, fontSize: 13, color: MU });
-  hbar(s, X0, 2.6, 3.4, 5.6, "TN-10a · khóa PBKDF2", 557, 557, "7A7A7A", "557");
-  hbar(s, X0, 3.15, 3.4, 5.6, "TN-10b · khóa raw", 198, 557, RED, "198");
-  txt(s, "Đối chứng baseline cùng phiên: 227 ms (TN-10a) và 281 ms (TN-10b)", { x: X0, y: 3.75, w: 9, h: 0.35, fontSize: 12, color: MU });
+    "Lần đo đầu bản đầy đủ chậm hơn baseline khoảng 2,5 lần. Nguyên nhân: Room và FinanceDatabaseHelper cùng mở CSDL, mỗi lần mở SQLCipher chạy PBKDF2. Khóa của mình đã là 256 bit ngẫu nhiên nên không cần dẫn xuất: truyền thẳng dạng raw x'...' là đủ an toàn. Baseline hai phiên khác nhau (227 và 281 ms do nhiệt độ máy) nên so tỷ lệ với baseline cùng phiên: từ 2,45 lần xuống 0,70 lần.");
+  txt(s, "TTID bản có profile ÷ baseline cùng phiên", { x: X0, y: 2.15, w: 9, h: 0.35, fontSize: 13, color: MU });
+  hbar(s, X0, 2.6, 3.4, 5.0, "TN-10a · khóa PBKDF2", 2.45, 2.45, "7A7A7A", "");
+  txt(s, "2,45×  (557 / 227 ms)", { x: X0 + 3.4 + 5.0 + 0.12, y: 2.6, w: 3.2, h: 0.42, fontSize: 13, bold: true, valign: "middle" });
+  hbar(s, X0, 3.15, 3.4, 5.0, "TN-10b · khóa raw", 0.70, 2.45, RED, "");
+  txt(s, "0,70×  (198 / 281 ms)", { x: X0 + 3.4 + 5.0 / 2.45 + 0.12, y: 3.15, w: 3.2, h: 0.42, fontSize: 13, bold: true, valign: "middle", color: RED });
+  s.addShape("line", { x: X0 + 3.4 + 5.0 / 2.45, y: 2.55, w: 0, h: 1.05, line: { color: INK, width: 1, dashType: "dash" } });
+  txt(s, "baseline", { x: X0 + 3.4 + 5.0 / 2.45 - 0.6, y: 2.33, w: 1.2, h: 0.25, fontSize: 10, color: MU, align: "center" });
+  txt(s, "Không so trực tiếp 557 với 198 ms: baseline hai phiên lệch nhau (227 và 281 ms) do nhiệt độ máy", { x: X0, y: 3.75, w: 11, h: 0.35, fontSize: 12, color: MU });
   const st = [
     ["Trước", "DEK được truyền như passphrase", "SQLCipher chạy PBKDF2-HMAC-SHA512, 256.000 vòng, mỗi lần mở kết nối"],
     ["Sau", "Truyền khóa raw x'<DEK hex>'", "Bỏ bước dẫn xuất; DEK đã có 256 bit entropy nên không giảm độ an toàn"],

@@ -32,6 +32,9 @@ def mmm(xs):
     return f"{fmt(st.median(xs))} ({fmt(min(xs))}–{fmt(max(xs))})"
 
 
+def ratio(a, b):
+    return f"{a / b:.2f}".replace(".", ",") + " lần"
+
 def pct(a, b):
     return f"{(b - a) / a * 100:+.1f}%".replace(".", ",").replace("-", "−")
 
@@ -625,13 +628,16 @@ fun prepare(context: Context, name: String): ByteArray {
              ["optimized, không profile", mmm(pb), mmm(ro)],
              ["optimized, có profile", mmm(pp), mmm(rp)]],
             widths=[5.0, 5.5, 5.5])
-    b.p(f"Bỏ PBKDF2 giảm TTID của bản optimized có profile từ {fmt(st.median(pp))} ms xuống {fmt(st.median(rp))} ms. "
+    b.p(f"Vì baseline của hai phiên khác nhau, so sánh đúng là tỷ lệ so với baseline cùng phiên: bản optimized có profile đi từ "
+        f"{ratio(st.median(pp), st.median(H1_PBKDF2['base_none']))} baseline ({fmt(st.median(pp))}/{fmt(st.median(H1_PBKDF2['base_none']))} ms, TN-10a) "
+        f"xuống {ratio(st.median(rp), st.median(rb))} baseline ({fmt(st.median(rp))}/{fmt(st.median(rb))} ms, TN-10b), tức là từ chậm hơn thành nhanh hơn bản gốc. "
         "Đây là ví dụ về đánh đổi giữa bảo mật và hiệu năng chỉ lộ ra khi đo trên thiết bị thật, và cho thấy cấu hình mặc định của thư viện "
         "mã hóa (giả định khóa là mật khẩu người dùng) không phù hợp khi khóa đã được sinh ngẫu nhiên. Ở TN-10a, Baseline Profile chỉ giảm "
         f"khoảng {fmt(st.median(pb) - st.median(pp))} ms vì phần lớn thời gian nằm trong mã native của SQLCipher, nằm ngoài phạm vi mà profile tác động được.")
     b.p(f"Lưu ý: cùng một APK baseline (SHA-256 `8f8f8ed3e765efe2`) có TTID trung vị {fmt(st.median(H1_PBKDF2['base_none']))} ms ở TN-10a và "
         f"{fmt(st.median(rb))} ms ở TN-10b, đo cách nhau khoảng 10 phút, do trạng thái máy thay đổi (nhiệt độ pin tăng từ 32,4 lên 35,3 °C). Vì vậy báo cáo chỉ "
-        "so sánh các cấu hình **trong cùng một phiên**; trong TN-10b, thứ tự baseline > optimized > optimized có profile đúng ở cả 5 vòng.")
+        "so sánh các cấu hình **trong cùng một phiên**; trong TN-10b, bản optimized có profile nhanh hơn baseline ở cả 5 vòng; bản optimized không profile nhanh hơn baseline ở 4/5 vòng "
+        "(vòng 4: trung vị 291 so với 282 ms).")
 
     b.h2("3.4 H3 – Khung hình và CPU khi màn hình đứng yên")
     b.table("Khung hình và CPU trong 10 s đứng yên ở trang chủ (OPPO Find X8); trung vị (nhỏ nhất–lớn nhất)",

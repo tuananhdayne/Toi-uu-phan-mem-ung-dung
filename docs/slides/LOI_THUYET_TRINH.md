@@ -4,23 +4,29 @@
 
 Quy ước: mỗi slide bắt đầu bằng dòng `## Slide <số> · <tên> (<phút:giây>)`; số thứ tự phải khớp với slide. Phần "Câu hỏi có thể gặp" ở cuối không đưa vào slide.
 
-## Slide 1 · Bìa (0:30)
+## Slide 1 · Bìa (1:15)
 
-Em chào thầy và các bạn. Hôm nay nhóm em trình bày đề tài "Tối ưu hiệu năng và bảo mật cho ứng dụng tài chính cá nhân tích hợp trợ lý AI".
+Em chào thầy và các bạn.
 
-Nói ngắn gọn thì nhóm em lấy một app Android có sẵn, làm ra hai bản từ cùng một mã nguồn, một bản gốc và một bản đã tối ưu, rồi cài cả hai lên cùng một chiếc điện thoại để đo xem tối ưu được bao nhiêu.
+Trước khi vào đề tài, em xin hỏi một câu: ở đây có bạn nào từng thử ghi chép chi tiêu hằng ngày chưa ạ? Phần lớn mọi người ghi được vài hôm rồi bỏ, vì mỗi lần ghi lại phải mở app, chọn danh mục, gõ số tiền, khá mất công.
+
+Bây giờ nhiều app giải quyết chuyện này bằng trợ lý AI: chỉ cần gõ "ăn trưa 45k, đổ xăng 70k" là xong. Tiện hơn hẳn, nhưng cái tiện đó có giá. Mỗi câu phải chờ máy chủ AI vài giây và tốn token. Dữ liệu tài chính như số điện thoại, số tài khoản bị gửi ra khỏi máy. Và AI giờ được quyền tạo, sửa, xóa dữ liệu, nên nếu bị lừa thì nó có thể làm bậy.
+
+Nhóm em đặt câu hỏi: giữ được cái tiện đó mà app vẫn nhanh, vẫn an toàn thì có làm được không? Và làm sao chứng minh được bằng số đo, chứ không chỉ nói? Đó là đề tài hôm nay: "Tối ưu hiệu năng và bảo mật cho ứng dụng tài chính cá nhân tích hợp trợ lý AI".
+
+Cách làm thì đúng như dòng chữ trên slide: một mã nguồn, hai bản build, một bản gốc và một bản đã tối ưu, cài lên cùng một chiếc điện thoại để so sánh.
 
 ## Slide 2 · Nội dung (0:30)
 
-Bài trình bày có sáu phần. Đầu tiên là app và các vấn đề của nó, sau đó là cách nhóm em đo đạc. Phần chính là phần 3 và 4: ba kỹ thuật hiệu năng và ba kỹ thuật bảo mật, kỹ thuật nào cũng có số đo trước và sau. Cuối cùng là bảng tổng hợp, những giới hạn của thực nghiệm và kết luận.
+Bài trình bày đi theo đúng mạch câu hỏi vừa rồi, gồm sáu phần. Đầu tiên là app và các vấn đề của nó, sau đó là cách nhóm em đo đạc. Phần chính là phần 3 và 4: ba kỹ thuật hiệu năng và ba kỹ thuật bảo mật, kỹ thuật nào cũng có số đo trước và sau. Cuối cùng là bảng tổng hợp, những giới hạn của thực nghiệm và kết luận.
 
-## Slide 3 · Ứng dụng Tài Chính Cá Nhân (1:00)
+## Slide 3 · Ứng dụng Tài Chính Cá Nhân (0:45)
 
-Đây là app nhóm em dùng làm đối tượng. App viết bằng Kotlin và Jetpack Compose, dùng để ghi thu chi, đặt ngân sách, xem thống kê.
+Đây là app nhóm em dùng làm đối tượng, viết bằng Kotlin và Jetpack Compose, dùng để ghi thu chi, đặt ngân sách, xem thống kê.
 
-Điểm đặc biệt là có trợ lý AI. Người dùng chỉ cần gõ kiểu "ăn trưa 45k, đổ xăng 70k", trợ lý sẽ tách ra thành hai giao dịch và hiện phiếu cho người dùng duyệt. Bên dưới, trợ lý chạy theo kiểu ReAct với 16 công cụ: 7 công cụ đọc dữ liệu và 9 công cụ đề xuất thao tác.
+Câu "ăn trưa 45k, đổ xăng 70k" lúc nãy, trợ lý sẽ tách thành hai giao dịch và hiện phiếu cho người dùng duyệt. Bên dưới, trợ lý chạy theo kiểu ReAct với 16 công cụ: 7 công cụ đọc dữ liệu và 9 công cụ đề xuất thao tác.
 
-Dữ liệu giao dịch nằm hoàn toàn trên máy. Chỉ có hai thứ đi ra ngoài: nội dung hội thoại gửi lên máy chủ LLM, và câu của người dùng gửi qua một dịch vụ tên là JEV để lọc câu lạc đề. Hai đường đi ra ngoài này sẽ quan trọng ở phần bảo mật.
+Dữ liệu giao dịch nằm hoàn toàn trên máy. Chỉ có hai đường đi ra ngoài: hội thoại gửi lên máy chủ LLM, và câu của người dùng gửi qua dịch vụ JEV để lọc câu lạc đề. Hai đường này sẽ quan trọng ở phần bảo mật.
 
 ## Slide 4 · Tám hạn chế (1:30)
 
@@ -44,11 +50,9 @@ Thứ ba, các cấu hình được đo xen kẽ trong cùng một phiên, có g
 
 Về thiết bị: phần hiệu năng đo trên điện thoại thật là OPPO Find X8. Lúc đầu nhóm em thử trên máy ảo thì cả hai bản đều khởi động mất khoảng 2,5 giây, không phân biệt được gì. Phần AI và bảo mật thì đo số lần gọi, token và dữ liệu gửi đi, không phụ thuộc CPU, nên chạy trên máy ảo. Mọi lần đo đều được ghi lại trong nhật ký thực nghiệm, từ TN-01 đến TN-11, kèm dữ liệu thô.
 
-## Slide 6 · Sáu kỹ thuật (0:45)
+## Slide 6 · Sáu kỹ thuật (0:30)
 
-Đây là sáu kỹ thuật. Ba kỹ thuật hiệu năng: H1 là R8 cộng Baseline Profile, H2 là định tuyến AI lai, H3 là chỉ chạy animation khi cần.
-
-Ba kỹ thuật bảo mật: B1 là PromptGuard chống prompt injection, B2 là che thông tin cá nhân ngay trên máy, B3 là bỏ khóa khỏi APK và mã hóa cơ sở dữ liệu bằng SQLCipher với khóa giữ trong Keystore. Giờ em đi lần lượt từng cái.
+Ứng với tám vấn đề là sáu kỹ thuật. Hiệu năng: H1 là R8 cộng Baseline Profile, H2 là định tuyến AI lai, H3 là chỉ chạy animation khi cần. Bảo mật: B1 là PromptGuard chống prompt injection, B2 là che thông tin cá nhân ngay trên máy, B3 là bỏ khóa khỏi APK và mã hóa cơ sở dữ liệu. Giờ em đi lần lượt từng cái.
 
 ## Slide 7 · H1 – Kích thước APK (1:00)
 
@@ -60,7 +64,7 @@ Tuy nhiên khi thêm SQLCipher cho phần bảo mật, APK tăng lên 9,7 MB, v�
 
 Quan trọng hơn kích thước là thời gian khởi động. Nhóm em đo khởi động nguội bằng lệnh am start -W, lấy chỉ số TTID. Mỗi cấu hình đo 30 lần, chia làm 5 vòng, thứ tự các cấu hình được xoay vòng.
 
-Kết quả: bản gốc mất 281 ms, bật R8 còn 240 ms, thêm Baseline Profile còn 198 ms. Tổng cộng giảm 29,5%. Như thầy thấy trên biểu đồ, thứ tự này đúng ở cả 5 vòng.
+Kết quả: bản gốc mất 281 ms, bật R8 còn 240 ms, thêm Baseline Profile còn 198 ms. Tổng cộng giảm 29,5%. Như thầy thấy trên biểu đồ, bản có profile, cột đỏ, nhanh hơn bản gốc ở cả 5 vòng. Còn bản chỉ có R8 thì ở vòng 4 lại chậm hơn bản gốc một chút, 291 so với 282 ms, nên một mình R8 chưa thật sự chắc chắn.
 
 Có một chi tiết em muốn nói thật: khoảng giá trị của bản R8 cộng profile, từ 175 đến 249 ms, không chồng lên bản gốc. Còn bản chỉ có R8 thì vẫn chồng lên một phần.
 
@@ -72,11 +76,11 @@ Lẽ ra công cụ chuẩn để đo là Macrobenchmark. Nhóm em đã viết mo
 
 Tìm hiểu thì ra nguyên nhân nằm ở chính kỹ thuật bảo mật B3. Nhóm em truyền khóa vào SQLCipher như một mật khẩu. Với mật khẩu, SQLCipher chạy PBKDF2 256.000 vòng để dẫn xuất khóa, mà app có hai chỗ cùng mở cơ sở dữ liệu là Room và một lớp helper cũ, nên chạy hai lần ngay lúc khởi động.
 
-Nhưng khóa của nhóm em không phải mật khẩu người dùng, mà là 256 bit ngẫu nhiên, nên không cần dẫn xuất nữa. Nhóm em chuyển sang truyền khóa dạng raw, và thời gian khởi động giảm từ 557 xuống 198 ms, mà độ an toàn không giảm.
+Nhưng khóa của nhóm em không phải mật khẩu người dùng, mà là 256 bit ngẫu nhiên, nên không cần dẫn xuất nữa. Nhóm em chuyển sang truyền khóa dạng raw, độ an toàn không giảm. Về tốc độ, vì hai lần đo có baseline khác nhau, nhóm em so theo tỷ lệ với baseline cùng phiên: trước khi sửa, bản tối ưu bằng 2,45 lần bản gốc, sau khi sửa chỉ còn 0,70 lần, tức là từ chậm hơn thành nhanh hơn.
 
 Bài học ở đây là kỹ thuật bảo mật cũng phải được đo hiệu năng như mọi thay đổi khác. Và cấu hình mặc định của thư viện không phải lúc nào cũng hợp với cách mình dùng.
 
-Một lưu ý nhỏ: cùng một APK bản gốc, hai lần đo cách nhau 10 phút cho ra 227 và 281 ms, do máy nóng lên. Vì vậy nhóm em chỉ so sánh các cấu hình trong cùng một phiên đo.
+Lý do phải so theo tỷ lệ: cùng một APK bản gốc, hai lần đo cách nhau 10 phút cho ra 227 và 281 ms, do máy nóng lên. Nên nhóm em không đặt thẳng 557 cạnh 198 ms.
 
 ## Slide 10 · H2 – Định tuyến lai (1:30)
 
@@ -118,9 +122,9 @@ Phần thứ hai là mã hóa cơ sở dữ liệu theo mô hình bọc khóa, n
 
 Nhóm em cũng kiểm tra trường hợp nâng cấp: cài đè bản mới lên bản cũ đang có dữ liệu. Số dư, tổng thu, tổng chi trước và sau đều giữ nguyên. Ngoài ra allowBackup và cleartext đều đã tắt.
 
-## Slide 15 · Tổng hợp (0:45)
+## Slide 15 · Tổng hợp (0:30)
 
-Đây là bảng tổng hợp. Khởi động nguội từ 281 xuống 198 ms, lượt gọi LLM từ 106 xuống 46, khung hình khi đứng yên từ 612 về 0. Về bảo mật: tấn công thành công từ 1 về 0, thông tin cá nhân gửi ra ngoài từ 26 về 0, khóa trong APK từ 1 về 0. Toàn bộ số liệu được tính lại từ tệp dữ liệu thô trong kho mã.
+Gom lại trong một bảng: khởi động nguội từ 281 xuống 198 ms, lượt gọi LLM từ 106 xuống 46, khung hình khi đứng yên từ 612 về 0. Bảo mật: tấn công thành công từ 1 về 0, thông tin cá nhân gửi ra ngoài từ 26 về 0, khóa trong APK từ 1 về 0.
 
 ## Slide 16 · Giới hạn (1:00)
 
@@ -130,7 +134,7 @@ Phần hiệu năng mới đo trên một chiếc máy, lại là máy cấu hì
 
 ## Slide 17 · Kết luận (1:00)
 
-Tóm lại, cả sáu kỹ thuật đều cho kết quả đúng hướng, và đều đo được.
+Quay lại câu hỏi lúc đầu: giữ được cái tiện của trợ lý AI mà app vẫn nhanh và an toàn thì có làm được không? Với app này thì câu trả lời là có: cả sáu kỹ thuật đều cho kết quả đúng hướng, và đều có số đo.
 
 Nhóm em rút ra ba bài học. Một là phải đo trên máy thật: máy ảo không phân biệt được hai bản, và lỗi PBKDF2 chỉ lộ ra trên máy thật. Hai là kỹ thuật bảo mật cũng phải đo hiệu năng. Ba là đo phải bao quát mọi kênh, như trường hợp JEV.
 
@@ -152,7 +156,7 @@ Không. PBKDF2 dùng để làm chậm việc dò mật khẩu yếu. Khóa củ
 
 **Baseline đo hai lần ra 227 và 281 ms, vậy số nào đúng?**
 
-Cả hai đều đúng với trạng thái máy lúc đó, máy nóng lên từ 32,4 lên 35,3 độ. Vì vậy nhóm em chỉ so sánh trong cùng một phiên, các cấu hình đo xen kẽ, và thứ tự giữ nguyên ở cả 5 vòng.
+Cả hai đều đúng với trạng thái máy lúc đó, máy nóng lên từ 32,4 lên 35,3 độ. Vì vậy nhóm em chỉ so sánh trong cùng một phiên, các cấu hình đo xen kẽ, và so theo tỷ lệ với baseline cùng phiên. Trong phiên cuối, bản có profile nhanh hơn baseline ở cả 5 vòng.
 
 **Định tuyến sai thì sao?**
 
