@@ -331,14 +331,35 @@ def build(template, out):
         "trên thiết bị; B3 – loại bỏ khóa API khỏi APK và mã hóa cơ sở dữ liệu bằng SQLCipher với khóa bảo vệ bởi Android Keystore.")
     b.p("Mọi phép đo đều được ghi trong nhật ký thực nghiệm của kho mã (mục TN-01 đến TN-11) với commit, thiết bị, lệnh chạy, "
         "dữ liệu thô và giới hạn. Số liệu trong báo cáo được tính lại trực tiếp từ các tệp CSV đó. Báo cáo gồm ba chương: "
-        "Chương 1 trình bày cơ sở lý thuyết; Chương 2 mô tả thiết kế và triển khai từng kỹ thuật; Chương 3 trình bày phương pháp "
+        "Chương 1 trình bày tổng quan các hướng tối ưu, phạm vi đề tài, các kỹ thuật hiện nay và lý do lựa chọn, cùng cơ sở lý thuyết; Chương 2 mô tả thiết kế và triển khai từng kỹ thuật; Chương 3 trình bày phương pháp "
         "và kết quả thực nghiệm, bao gồm cả các kết quả âm tính và một lỗi hiệu năng do chính kỹ thuật bảo mật gây ra được phát hiện nhờ đo đạc.")
 
     # ---------- nội dung chính
     b.to_body()
     b.chapter = 1
-    b.h1("CHƯƠNG 1: CƠ SỞ LÝ THUYẾT")
-    b.h2("1.1 Đặt vấn đề")
+    b.h1("CHƯƠNG 1: TỔNG QUAN VÀ CƠ SỞ LÝ THUYẾT")
+    b.h2("1.1 Tổng quan các hướng tối ưu và phạm vi đề tài")
+    b.p("Tối ưu một ứng dụng di động thường nhắm tới hai nhóm mục tiêu. Nhóm thứ nhất là **hiệu năng**, gồm bốn khía cạnh:")
+    b.bullets([
+        "**Tốc độ:** thời gian mở ứng dụng và thời gian phản hồi thao tác.",
+        "**Độ mượt:** giao diện không giật, không vẽ lại khi không có gì thay đổi.",
+        "**Tài nguyên:** dung lượng tệp cài đặt, bộ nhớ, CPU và pin.",
+        "**Mạng và dịch vụ:** số lần gọi máy chủ, lượng dữ liệu gửi đi và chi phí dịch vụ (với ứng dụng dùng LLM là token).",
+    ])
+    b.p("Nhóm thứ hai là **bảo mật**, gồm bốn khía cạnh:")
+    b.bullets([
+        "**Dữ liệu lưu trên máy:** không đọc được nếu tệp dữ liệu bị lấy ra khỏi thiết bị.",
+        "**Dữ liệu truyền đi:** đường truyền được mã hóa và không gửi những dữ liệu không cần thiết.",
+        "**Bí mật trong ứng dụng:** khóa API và logic không bị lấy ra bằng dịch ngược.",
+        "**Rủi ro riêng của ứng dụng có AI:** mô hình bị lừa thực hiện thao tác người dùng không muốn, hoặc làm lộ dữ liệu.",
+    ])
+    b.p("Hai nhóm mục tiêu này thường kéo nhau theo hai hướng ngược lại: mã hóa, kiểm tra và lọc dữ liệu đều tốn thời gian xử lý. "
+        "Vì vậy nguyên tắc chung của mọi tối ưu là **đo trước – tối ưu – đo lại**, đo cả lợi ích lẫn chi phí của từng thay đổi.")
+    b.p("**Phạm vi đề tài.** Đề tài tối ưu cả hai nhóm mục tiêu trên một ứng dụng cụ thể là Tài Chính Cá Nhân (mục 1.2), và chỉ can thiệp "
+        "vào **phần ứng dụng chạy trên điện thoại**: mã nguồn, cấu hình build và cách ứng dụng gọi dịch vụ bên ngoài. Máy chủ LLM, bản thân mô hình "
+        "và dịch vụ JEV được giữ nguyên. Đánh giá giới hạn ở các chỉ số đo được trên thiết bị: kích thước APK, thời gian khởi động nguội, số khung hình "
+        "và CPU khi đứng yên, số lần gọi LLM và token, tỷ lệ tấn công thành công, số PII rời thiết bị và các kiểm tra tĩnh trên APK.")
+    b.h2("1.2 Đặt vấn đề")
     b.p("Ứng dụng Tài Chính Cá Nhân cho phép ghi chép thu chi, xem lịch, thống kê, đặt ngân sách và trò chuyện với trợ lý AI. "
         "Trợ lý nhận câu tiếng Việt tự nhiên (ví dụ “ăn trưa 45k, đổ xăng 70k”), gọi LLM qua API tương thích OpenAI kèm mô tả "
         "16 công cụ (7 công cụ truy vấn SQLite cục bộ, 9 công cụ đề xuất thao tác dưới dạng phiếu xem trước để người dùng duyệt). "
@@ -348,15 +369,15 @@ def build(template, out):
     b.images_row([os.path.join(SS, "01_trang_chu.png"), os.path.join(SS, "02_tro_ly_ai.png"), os.path.join(SS, "05_ngan_sach.png")],
                  4.2, "Ứng dụng Tài Chính Cá Nhân: trang chủ, trợ lý AI, ngân sách")
 
-    b.h2("1.2 Những hạn chế của ứng dụng gốc")
-    b.h3("1.2.1 Về hiệu năng và tài nguyên")
+    b.h2("1.3 Những hạn chế của ứng dụng gốc")
+    b.h3("1.3.1 Về hiệu năng và tài nguyên")
     b.bullets([
         "**Không thu gọn mã:** bản release tắt R8, APK mang theo toàn bộ thư viện (đặc biệt `material-icons-extended`), 3 tệp dex với 47,6 MB bytecode chưa nén.",
         "**Không có profile biên dịch:** sau khi cài, ART chỉ kiểm tra (verify) bytecode; mã khởi động chạy bằng trình thông dịch/JIT trong những lần mở đầu.",
         "**Mọi câu đều gửi LLM:** kể cả câu ghi chép đơn giản nhất cũng tốn một vòng ReAct (thường 2–3 lần gọi mô hình), mỗi lần gửi kèm system prompt và lược đồ 16 công cụ, khoảng 9.000 prompt token.",
         "**Animation vô hạn:** logo trợ lý, bong bóng chat và đồng hồ ngân sách dùng `rememberInfiniteTransition` chạy liên tục, buộc hệ thống vẽ khung hình mới kể cả khi màn hình không đổi.",
     ])
-    b.h3("1.2.2 Về an toàn thông tin")
+    b.h3("1.3.2 Về an toàn thông tin")
     b.bullets([
         "**Khóa API nằm trong APK:** khóa LLM và khóa dịch vụ guardrail được nhúng vào `BuildConfig`, có thể trích xuất bằng công cụ dịch ngược.",
         "**Cơ sở dữ liệu dạng rõ:** `finance_app.db` lưu toàn bộ giao dịch, ghi chú và cả khóa API người dùng nhập; `allowBackup=true` cho phép sao lưu tệp này ra ngoài, `usesCleartextTraffic=true` cho phép HTTP không mã hóa.",
@@ -364,8 +385,53 @@ def build(template, out):
         "**Prompt injection và quyền quá mức:** ghi chú giao dịch (dữ liệu không tin cậy) được nạp lại vào ngữ cảnh; LLM có thể đề xuất thao tác ghi/xóa không khớp ý định người dùng và nút “Xác nhận tất cả” cho phép duyệt hàng loạt (OWASP LLM01, LLM06).",
     ])
 
-    b.h2("1.3 Cơ sở các kỹ thuật tối ưu")
-    b.h3("1.3.1 R8, ART và Baseline/Startup Profile")
+    b.h2("1.4 Các kỹ thuật hiện nay và lựa chọn của đề tài")
+    b.p("Bảng 1.1 và Bảng 1.2 tổng hợp các kỹ thuật tối ưu thường được dùng cho ứng dụng Android hiện nay, chia theo hai nhóm mục tiêu ở mục 1.1. "
+        "Cột cuối ghi mã kỹ thuật nếu đề tài áp dụng.")
+    b.table("Các kỹ thuật tối ưu hiệu năng thường dùng",
+            ["Nhóm", "Kỹ thuật", "Tác dụng", "Áp dụng"],
+            [["Khởi động và dung lượng", "R8 / ProGuard", "Loại mã thừa, tối ưu và rút gọn tên khi build", "H1"],
+             ["", "Baseline / Startup Profile", "Biên dịch AOT sẵn mã chạy lúc khởi động", "H1"],
+             ["", "Android App Bundle", "Mỗi máy chỉ tải phần mã và tài nguyên hợp với máy đó", "–"],
+             ["", "Khởi tạo trễ", "Việc chưa cần ngay thì để sau khi hiện màn hình đầu", "–"],
+             ["Giao diện và pin", "Giảm vẽ lại giao diện", "Chỉ tạo khung hình khi có thay đổi thật", "H3"],
+             ["", "Phân trang, bộ nhớ đệm", "Không tải lại toàn bộ dữ liệu mỗi lần hiển thị", "–"],
+             ["", "Tải ảnh đúng kích thước", "Không giải mã ảnh lớn hơn vùng hiển thị", "–"],
+             ["", "Đưa việc nặng ra luồng nền", "Luồng giao diện chỉ lo vẽ", "–"],
+             ["Ứng dụng có AI", "Xử lý lai thiết bị – máy chủ", "Yêu cầu đơn giản xử lý ngay trên máy", "H2"],
+             ["", "Mô hình AI nhỏ trên thiết bị", "Không cần mạng, nhưng cần thiết bị đủ mạnh", "–"],
+             ["", "Rút gọn prompt, cache câu trả lời", "Gửi ít token hơn, dùng lại kết quả", "–"],
+             ["", "Trả lời dạng dòng (streaming)", "Hiện chữ dần để giảm cảm giác chờ", "–"]],
+            widths=[3.4, 4.6, 6.6, 1.4], align_right_from=-1)
+    b.table("Các kỹ thuật bảo mật thường dùng",
+            ["Nhóm", "Kỹ thuật", "Tác dụng", "Áp dụng"],
+            [["Dữ liệu trên máy", "Mã hóa cơ sở dữ liệu (SQLCipher)", "Tệp dữ liệu bị lấy ra cũng không đọc được", "B3"],
+             ["", "Giữ khóa trong Android Keystore", "Khóa nằm trong môi trường phần cứng an toàn", "B3"],
+             ["", "Tắt sao lưu ra ngoài", "Dữ liệu không bị chép khỏi máy qua sao lưu", "B3"],
+             ["", "Xác thực sinh trắc học", "Yêu cầu vân tay/khuôn mặt trước khi mở dữ liệu", "–"],
+             ["Đường truyền và bí mật", "Không nhúng khóa API trong ứng dụng", "Dịch ngược APK không lấy được khóa", "B3"],
+             ["", "Chỉ cho phép HTTPS", "Chặn kết nối không mã hóa", "B3"],
+             ["", "Ghim chứng chỉ", "Chỉ tin đúng máy chủ của mình", "–"],
+             ["", "Kiểm tra toàn vẹn ứng dụng", "Phát hiện APK bị sửa, máy bị root", "–"],
+             ["Ứng dụng có AI", "Tách dữ liệu khỏi lệnh (spotlighting)", "Mô hình không coi nội dung dữ liệu là lệnh", "B1"],
+             ["", "Giới hạn quyền của agent", "Kiểm tra đề xuất, người dùng duyệt thao tác", "B1"],
+             ["", "Che PII trước khi gửi", "Không gửi SĐT, số tài khoản… ra ngoài", "B2"],
+             ["", "Bộ lọc câu vào, câu ra (guardrail)", "Chặn câu lạc đề, nội dung độc hại", "–"]],
+            widths=[3.4, 4.6, 6.6, 1.4], align_right_from=-1)
+    b.p("Từ các kỹ thuật trên, đề tài chọn sáu kỹ thuật theo ba tiêu chí:")
+    b.bullets([
+        "**Giải quyết đúng tám hạn chế** đã nêu ở mục 1.3; mỗi hạn chế có ít nhất một kỹ thuật tương ứng.",
+        "**Làm được trong phạm vi ứng dụng**, không cần thay máy chủ, mô hình hay dịch vụ bên ngoài.",
+        "**Đo được rõ ràng trước và sau** trên cùng thiết bị, bằng các chỉ số ở mục 1.1.",
+    ])
+    b.p("Các kỹ thuật còn lại không được chọn vì không nhắm vào hạn chế nào của ứng dụng gốc, hoặc nằm ngoài phạm vi. Ứng dụng đã dùng "
+        "LazyColumn, Coroutine và không tải ảnh từ mạng, nên phân trang, luồng nền và tải ảnh không phải điểm nghẽn. Mô hình AI trên thiết bị "
+        "và bộ lọc câu vào chạy trên máy đòi hỏi thay đổi lớn về mô hình. Ghim chứng chỉ và xác thực sinh trắc học không có số đo trước – sau "
+        "tương ứng trong thực nghiệm này; chúng được đưa vào hướng phát triển. App Bundle chỉ có tác dụng khi phát hành qua Google Play, "
+        "nên chỉ được ước tính ở mục 3.3.1. Bộ lọc câu lạc đề (JEV) đã có trong ứng dụng gốc và được giữ nguyên.")
+
+    b.h2("1.5 Cơ sở các kỹ thuật tối ưu")
+    b.h3("1.5.1 R8, ART và Baseline/Startup Profile")
     b.p("R8 là trình biên dịch của Android Gradle Plugin thực hiện thu gọn (loại lớp, phương thức không dùng tới), tối ưu "
         "(inline, loại nhánh chết, gộp lớp) và làm rối tên. Ở AGP 9, R8 chạy ở chế độ full mode mặc định. Thu gọn tài nguyên "
         "(`shrinkResources`) loại bỏ tài nguyên không được tham chiếu.")
@@ -380,7 +446,7 @@ def build(template, out):
         "trước các đường mã khởi động. Trên Google Play, profile còn được bổ sung bằng Cloud Profile tổng hợp từ người dùng (hình dưới).")
     b.image(os.path.join(WEB, "baseline_profile_workflow.png"), 15.5,
             "Quy trình phân phối Baseline Profile: nhà phát triển đóng gói profile trong APK, Play cài kèm và tổng hợp profile từ thiết bị (nguồn: developer.android.com)")
-    b.h3("1.3.2 Các pha của Jetpack Compose")
+    b.h3("1.5.2 Các pha của Jetpack Compose")
     b.p("Mỗi khung hình Compose trải qua ba pha: composition (chạy hàm composable), layout (đo và đặt vị trí) và draw (vẽ). "
         "Khi một `State` được đọc ở pha nào thì thay đổi của nó chỉ làm mất hiệu lực pha đó trở đi. Đọc giá trị animation trong "
         "`Modifier.graphicsLayer { }` hoặc `drawBehind { }` (đọc trì hoãn) giúp bỏ qua composition và layout. Tuy nhiên tối ưu hiệu quả nhất "
@@ -388,11 +454,11 @@ def build(template, out):
         "cần thu hút sự chú ý. Từ Kotlin 2.0.20, chế độ strong skipping được bật mặc định nên các tối ưu về độ ổn định tham số ít còn tác dụng.")
     b.image(os.path.join(WEB, "compose_phases.png"), 15.5,
             "Ba pha tạo một khung hình trong Jetpack Compose: Composition → Layout → Drawing (nguồn: developer.android.com)")
-    b.h3("1.3.3 Định tuyến lai giữa thiết bị và đám mây")
+    b.h3("1.5.3 Định tuyến lai giữa thiết bị và đám mây")
     b.p("Định tuyến lai (hybrid inference) phân loại yêu cầu ngay trên thiết bị: yêu cầu đơn giản, có cấu trúc rõ được xử lý cục bộ "
         "(bằng quy tắc hoặc mô hình nhỏ), chỉ yêu cầu phức tạp mới gửi lên mô hình lớn. Lợi ích gồm độ trễ, chi phí token và lượng "
         "dữ liệu rời thiết bị. Rủi ro là xử lý sai cục bộ; vì vậy bộ định tuyến phải bảo thủ – khi không chắc chắn thì chuyển lên LLM.")
-    b.h3("1.3.4 OWASP Top 10 cho ứng dụng LLM")
+    b.h3("1.5.4 OWASP Top 10 cho ứng dụng LLM")
     b.p("Danh sách OWASP Top 10 for LLM Applications 2025 nêu các rủi ro chính, trong đó báo cáo xử lý ba mục:")
     b.bullets([
         "**LLM01 – Prompt Injection:** chỉ thị độc hại đi vào mô hình trực tiếp (người dùng) hoặc gián tiếp (dữ liệu mô hình đọc được, ví dụ ghi chú giao dịch). Biện pháp “spotlighting” đánh dấu rõ ranh giới dữ liệu không tin cậy để mô hình không coi đó là lệnh.",
@@ -404,7 +470,7 @@ def build(template, out):
         "trên dữ liệu (LLM06).")
     b.image(os.path.join(WEB, "owasp_llm_2025_threat_model.png"), 16,
             "Kiến trúc ứng dụng LLM và mô hình đe dọa theo OWASP Top 10 for LLM 2025 (nguồn: OWASP, tác giả Ads Dawson, CC BY-SA 4.0)")
-    b.h3("1.3.5 Mã hóa dữ liệu lưu trữ: SQLCipher và Android Keystore")
+    b.h3("1.5.5 Mã hóa dữ liệu lưu trữ: SQLCipher và Android Keystore")
     b.p("SQLCipher mã hóa toàn bộ tệp SQLite theo trang bằng AES-256 kèm HMAC-SHA512 cho mỗi trang. Khi khóa là mật khẩu, SQLCipher "
         "dẫn xuất khóa bằng PBKDF2-HMAC-SHA512 với 256.000 vòng ở **mỗi lần mở kết nối**; khi khóa đã là 256 bit ngẫu nhiên, có thể truyền "
         "thẳng dạng `x'<64 ký tự hex>'` (raw key) để bỏ bước dẫn xuất. Android Keystore giữ khóa trong môi trường thực thi tin cậy (TEE), "
@@ -418,15 +484,16 @@ def build(template, out):
     b.image(os.path.join(WEB, "trusty_tee.png"), 11,
             "Kiến trúc Trusty TEE: thế giới thường (Android/Linux) và thế giới an toàn chạy song song trên cùng bộ xử lý (nguồn: source.android.com)")
 
-    b.h2("1.4 Phương pháp so sánh đối chứng")
+    b.h2("1.6 Phương pháp so sánh đối chứng")
     b.p("Để quy được thay đổi về từng kỹ thuật, báo cáo dùng ba nguyên tắc:")
     b.bullets([
         "**Một mã nguồn, hai flavor:** `baseline` và `optimized` khác nhau duy nhất ở các cờ `OptFlags` và cấu hình build; hai bản có `applicationId` khác nhau nên cài song song trên cùng máy.",
         "**Ablation:** mỗi kỹ thuật của bản optimized có thể tắt riêng bằng thuộc tính Gradle (`-Popt.compose=false`, `-Popt.hybrid=false`, ...) để tách ảnh hưởng của từng kỹ thuật khỏi các kỹ thuật còn lại.",
         "**Đo xen kẽ trong cùng phiên:** các cấu hình được đo luân phiên, đảo thứ tự giữa các vòng, ghi lại nhiệt độ, SHA-256 của APK và commit; báo cáo trung vị (nhỏ nhất–lớn nhất).",
     ])
-    b.h2("1.5 Tổng kết chương 1")
-    b.p("Chương 1 đã chỉ ra tám hạn chế cụ thể của ứng dụng gốc và cơ sở lý thuyết của sáu kỹ thuật tương ứng. Điểm chung là mỗi kỹ thuật "
+    b.h2("1.7 Tổng kết chương 1")
+    b.p("Chương 1 đã điểm qua hai nhóm mục tiêu tối ưu và phạm vi đề tài, chỉ ra tám hạn chế cụ thể của ứng dụng gốc, "
+        "tổng hợp các kỹ thuật đang được dùng và lý do chọn sáu kỹ thuật, cùng cơ sở lý thuyết của chúng. Điểm chung là mỗi kỹ thuật "
         "đều có đánh đổi: R8 cần quy tắc giữ lớp, định tuyến cục bộ có thể xử lý sai, mã hóa cơ sở dữ liệu tốn thời gian. Chương 3 vì vậy "
         "đo cả lợi ích lẫn chi phí.")
 
@@ -777,6 +844,8 @@ fun prepare(context: Context, name: String): ByteArray {
         "OWASP, “Top 10 for Large Language Model Applications 2025”. https://genai.owasp.org/llm-top-10/",
         "OWASP, “LLM Application Architecture and Threat Modeling” (2025, A. Dawson), CC BY-SA 4.0. https://github.com/OWASP/www-project-top-10-for-large-language-model-applications",
         "K. Hines và cộng sự, “Defending Against Indirect Prompt Injection Attacks With Spotlighting”, arXiv:2403.14720, 2024.",
+        "Android Developers, “About Android App Bundles”. https://developer.android.com/guide/app-bundle",
+        "Android Developers, “Network security configuration” (chặn cleartext, ghim chứng chỉ). https://developer.android.com/privacy-and-security/security-config",
         "Zetetic, “SQLCipher API – PRAGMA key, raw key data”. https://www.zetetic.net/sqlcipher/sqlcipher-api/",
         "Kho mã nguồn đồ án (phiên bản đối chiếu trong báo cáo: commit 879d857). https://github.com/tuananhdayne/Toi-uu-phan-mem-ung-dung",
     ]
