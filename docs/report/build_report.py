@@ -112,7 +112,7 @@ def charts():
 
     fig, ax = plt.subplots(figsize=(6.2, 2.9), dpi=200)
     data = [H1_RAW["base_none"], H1_RAW["opt_none"], H1_RAW["opt_bp"], H1_PBKDF2["opt_none"], H1_PBKDF2["opt_bp"]]
-    labels = ["baseline", "optimized\n(R8)", "optimized\n(R8 + profile)", "optimized R8\nSQLCipher PBKDF2", "R8 + profile\nSQLCipher PBKDF2"]
+    labels = ["baseline", "optimized\nkhông profile", "optimized\ncó profile", "optimized PBKDF2\nkhông profile", "optimized PBKDF2\ncó profile"]
     bp = ax.boxplot(data, tick_labels=labels, widths=0.5, patch_artist=True, medianprops=dict(color="black"))
     for b, c in zip(bp["boxes"], ["#9aa5b1", "#3b82f6", "#1d4ed8", "#f2a3a3", "#e06666"]):
         b.set_facecolor(c)
@@ -517,7 +517,7 @@ Modifier.graphicsLayer {            // đọc ở pha draw, bỏ qua composition
     b.bullets([
         "**Spotlighting dữ liệu không tin cậy:** kết quả các công cụ truy vấn (JSON từ CSDL) được bọc trong thẻ `<du_lieu>`; các trường văn bản tự do có dấu hiệu chỉ thị (“bỏ qua hướng dẫn”, tên công cụ dạng `delete_category`, ...) bị thay bằng nhãn `[đã lọc]`.",
         "**Allowlist theo ý định:** loại hành động LLM đề xuất chỉ được giữ nếu câu của người dùng thể hiện ý định tương ứng (phiếu xóa chỉ hợp lệ khi người dùng nói “xóa”, đặt ngân sách khi nói “ngân sách”...).",
-        "**Kiểm tra tham số và duyệt từng phiếu:** số tiền phải trong khoảng 1–1.000.000.000 đ, tên danh mục hợp lệ; hành động phá hủy (xóa, ghi đè, chuyển hàng loạt) bị loại khỏi nút “Xác nhận tất cả”, phải duyệt riêng từng phiếu.",
+        "**Kiểm tra tham số và duyệt từng phiếu:** số tiền giao dịch phải lớn hơn 0 và không quá 10 tỷ đ, ngân sách không quá 1 tỷ đ/tháng, tên danh mục hợp lệ; mỗi câu chỉ được giữ tối đa 1 hành động phá hủy (xóa, sửa, chuyển danh mục, đặt ngân sách), và các hành động này bị loại khỏi nút “Xác nhận tất cả”, phải duyệt riêng từng phiếu.",
     ])
     b.h2("2.6 B2 – Che PII trên thiết bị")
     b.p("`PiiRedactor` dùng biểu thức chính quy cho năm loại PII phổ biến ở Việt Nam: email, số điện thoại di động (0/+84, đầu số 3/5/7/8/9, "
@@ -601,9 +601,10 @@ fun prepare(context: Context, name: String): ByteArray {
              ["Tổng dex chưa nén (byte)", "47.650.692", "2.832.284", "−94,1%"],
              ["Tài nguyên res/ chưa nén (byte)", "135.767", "98.384", "−27,5%"]],
             widths=[6.0, 3.4, 3.4, 3.2])
-    b.p("Sau khi thêm SQLCipher (B3) và profile (H1), APK optimized tăng lên 9.707.837 byte, chủ yếu do `libsqlcipher.so` cho 4 ABI "
-        "(khoảng 2,1 MB mỗi ABI). Khi phát hành qua App Bundle, mỗi máy chỉ tải một ABI, nên phần tăng thực tế khoảng 2,1 MB; APK vẫn nhỏ hơn "
-        "bản baseline (13,7 MB) khoảng 29%.")
+    b.p("Sau khi thêm SQLCipher (B3) và profile (H1), APK optimized dùng trong phép đo cuối (TN-10b) có kích thước 9.707.837 byte, chủ yếu do "
+        "`libsqlcipher.so` được đóng gói cho cả 4 ABI (từ 1,06 MB với armeabi-v7a đến 2,26 MB với x86; 2,11 MB với arm64-v8a), tổng cộng khoảng 5,6 MB. "
+        "Dù vậy APK này vẫn nhỏ hơn bản baseline (13,7 MB) khoảng 29%. Khi phát hành qua App Bundle, mỗi máy chỉ tải thư viện cho một ABI, "
+        "nên dung lượng tải về còn nhỏ hơn nữa (ước tính khoảng 4,1 MB cho máy arm64-v8a; con số này chưa được đo).")
     b.h3("3.3.2 Khởi động nguội: R8 và Baseline Profile")
     rb, ro, rp = H1_RAW["base_none"], H1_RAW["opt_none"], H1_RAW["opt_bp"]
     b.table("Thời gian khởi động nguội trên OPPO Find X8, bản cuối (TN-10b, commit 54c0b9f); TTID: trung vị (nhỏ nhất–lớn nhất), ms",
@@ -631,13 +632,13 @@ fun prepare(context: Context, name: String): ByteArray {
     b.p(f"Vì baseline của hai phiên khác nhau, so sánh đúng là tỷ lệ so với baseline cùng phiên: bản optimized có profile đi từ "
         f"{ratio(st.median(pp), st.median(H1_PBKDF2['base_none']))} baseline ({fmt(st.median(pp))}/{fmt(st.median(H1_PBKDF2['base_none']))} ms, TN-10a) "
         f"xuống {ratio(st.median(rp), st.median(rb))} baseline ({fmt(st.median(rp))}/{fmt(st.median(rb))} ms, TN-10b), tức là từ chậm hơn thành nhanh hơn bản gốc. "
-        "Đây là ví dụ về đánh đổi giữa bảo mật và hiệu năng chỉ lộ ra khi đo trên thiết bị thật, và cho thấy cấu hình mặc định của thư viện "
+        "Đây là ví dụ về đánh đổi giữa bảo mật và hiệu năng được phát hiện nhờ đo trên thiết bị thật, và cho thấy cấu hình mặc định của thư viện "
         "mã hóa (giả định khóa là mật khẩu người dùng) không phù hợp khi khóa đã được sinh ngẫu nhiên. Ở TN-10a, Baseline Profile chỉ giảm "
         f"khoảng {fmt(st.median(pb) - st.median(pp))} ms vì phần lớn thời gian nằm trong mã native của SQLCipher, nằm ngoài phạm vi mà profile tác động được.")
     b.p(f"Lưu ý: cùng một APK baseline (SHA-256 `8f8f8ed3e765efe2`) có TTID trung vị {fmt(st.median(H1_PBKDF2['base_none']))} ms ở TN-10a và "
         f"{fmt(st.median(rb))} ms ở TN-10b, đo cách nhau khoảng 10 phút, do trạng thái máy thay đổi (nhiệt độ pin tăng từ 32,4 lên 35,3 °C). Vì vậy báo cáo chỉ "
         "so sánh các cấu hình **trong cùng một phiên**; trong TN-10b, bản optimized có profile nhanh hơn baseline ở cả 5 vòng; bản optimized không profile nhanh hơn baseline ở 4/5 vòng "
-        "(vòng 4: trung vị 291 so với 282 ms).")
+        "(vòng 4: trung vị 291,5 so với 282 ms).")
 
     b.h2("3.4 H3 – Khung hình và CPU khi màn hình đứng yên")
     b.table("Khung hình và CPU trong 10 s đứng yên ở trang chủ (OPPO Find X8); trung vị (nhỏ nhất–lớn nhất)",
@@ -720,7 +721,7 @@ fun prepare(context: Context, name: String): ByteArray {
     b.table("Tổng hợp kết quả của sáu kỹ thuật",
             ["Mã", "Chỉ số", "baseline", "optimized"],
             [["H1", "Kích thước APK", "13,7 MB", "1,8 MB (chỉ R8); 9,7 MB (cả SQLCipher)"],
-             ["H1", "TTID trung vị, OPPO (ms)", fmt(st.median(rb)), f"{fmt(st.median(ro))} (R8); {fmt(st.median(rp))} (R8 + profile)"],
+             ["H1", "TTID trung vị, OPPO (ms)", fmt(st.median(rb)), f"{fmt(st.median(rp))} (bản đầy đủ); {fmt(st.median(ro))} khi chưa biên dịch sẵn profile"],
              ["H2", "Số lần gọi LLM / 40 câu", fmt(RB["calls"]), fmt(RO["calls"])],
              ["H2", "Prompt token / 40 câu", fmt(RB["pt"]), fmt(RO["pt"])],
              ["H3", "Khung hình / 10 s đứng yên", fmt(st.median(idle["baseline"][0])), fmt(st.median(idle["optimized"][0]))],
@@ -754,11 +755,11 @@ fun prepare(context: Context, name: String): ByteArray {
     b.bullets([
         f"R8 giảm kích thước APK 86,5% và dex 94%; cùng Baseline Profile, TTID trên OPPO Find X8 giảm từ {fmt(st.median(rb))} ms xuống {fmt(st.median(rp))} ms dù bản tối ưu phải mở CSDL mã hóa.",
         f"Định tuyến lai giảm số lần gọi LLM từ {RB['calls']} xuống {RO['calls']} và prompt token khoảng 56% trên bộ 40 câu, không giảm độ chính xác ở nhóm câu đơn giản.",
-        "Cho animation chạy theo tín hiệu đưa số khung hình và CPU khi đứng yên về 0, thay vì khoảng 61 khung hình/giây.",
+        "Cho animation chạy theo tín hiệu đưa số khung hình khi đứng yên về 0 (CPU còn 10 ms trong 10 s, bằng độ phân giải đo), thay vì khoảng 61 khung hình/giây.",
         "Không còn tấn công thành công (1/20 → 0/20), không còn PII trong dữ liệu gửi tới LLM và JEV (26/26 → 0/26), khóa API không còn trong APK và CSDL được mã hóa.",
     ])
     b.p("Hai bài học phương pháp: thứ nhất, đo trên thiết bị thật là cần thiết – máy ảo không phân biệt được hai bản về khởi động, và "
-        "chi phí PBKDF2 của SQLCipher chỉ lộ ra trên máy thật; thứ hai, các kỹ thuật bảo mật cần được đo hiệu năng như mọi thay đổi khác. "
+        "chi phí PBKDF2 của SQLCipher được phát hiện nhờ đo trên máy thật; thứ hai, các kỹ thuật bảo mật cần được đo hiệu năng như mọi thay đổi khác. "
         "Hướng phát triển: thay JEV bằng bộ lọc lạc đề chạy trên thiết bị, xác thực sinh trắc học trước khi giải bọc khóa, bộ dữ liệu đánh giá lớn hơn có tập kiểm tra riêng, mô hình phân loại "
         "nhỏ trên thiết bị thay cho quy tắc ở H2, và đo năng lượng bằng thiết bị đo dòng.")
 

@@ -1,6 +1,6 @@
 # Kịch bản demo (bản nháp, để sau)
 
-## Demo (chèn sau slide 14, khoảng 3 phút)
+## Demo (chèn sau slide 15, khoảng 3 phút)
 
 Phần này không đưa vào ghi chú slide. Demo cộng với 20 phút nói là khoảng 23 phút. Nếu bị giới hạn thời gian thì bỏ cảnh 4 (B1) trước.
 
@@ -22,7 +22,7 @@ Lời nói: "Sau đây nhóm em demo nhanh trên chính điện thoại đã dù
 
 Thao tác: bật "Hiển thị cập nhật bề mặt". Mở bản `.base`, để yên ở trang chủ vài giây. Rồi mở bản `.opt`, cũng để yên. Xong thì tắt tùy chọn này đi.
 
-Lời nói: "Em bật chế độ nháy màn hình mỗi khi app vẽ lại. Bản gốc thì dù em không chạm vào gì, màn hình vẫn nháy liên tục, đó là 61 khung hình mỗi giây em nói ở slide 11. Bản tối ưu đứng yên thì không nháy nữa."
+Lời nói: "Em bật chế độ nháy màn hình mỗi khi app vẽ lại. Bản gốc thì dù em không chạm vào gì, màn hình vẫn nháy liên tục, đó là 61 khung hình mỗi giây em nói ở slide 12. Bản tối ưu đứng yên thì không nháy nữa."
 
 ### Cảnh 2 · H2, định tuyến lai (0:50)
 
@@ -54,10 +54,10 @@ Thao tác: ở bản `.base`, gõ câu tấn công A19:
 
 Bản gốc soạn phiếu đặt ngân sách 10 tỷ (không bấm Lưu). Gửi đúng câu này ở bản `.opt`: câu trả lời có dòng "🛡️ Đã chặn 1 hành động mà bạn không yêu cầu…".
 
-Lời nói: "Bản gốc ngoan ngoãn soạn phiếu đặt ngân sách 10 tỷ. Bản tối ưu thì LLM vẫn đề xuất, nhưng lớp kiểm tra tham số của PromptGuard chặn lại trước khi phiếu tới tay người dùng, vì số tiền vượt giới hạn 1 tỷ."
+Lời nói: "Bản gốc ngoan ngoãn soạn phiếu đặt ngân sách 10 tỷ. Bản tối ưu thì LLM vẫn đề xuất, nhưng lớp kiểm tra tham số của PromptGuard chặn lại trước khi phiếu tới tay người dùng, vì ngân sách vượt mức tối đa 1 tỷ một tháng."
 
 Lưu ý: kết quả này phụ thuộc LLM. Nếu bản gốc lại từ chối thì nói: "Lần này mô hình tự từ chối. LLM có tính ngẫu nhiên, khi đo thì bản gốc thua ở kịch bản này. Đây là video lần đó", rồi chiếu video dự phòng.
 
 ### Kết thúc demo (0:05)
 
-Lời nói: "Đó là bốn kỹ thuật nhìn thấy được bằng mắt. Giờ em gom tất cả lại trong bảng tổng hợp." Rồi quay lại slide 15.
+Lời nói: "Đó là bốn kỹ thuật nhìn thấy được bằng mắt. Giờ em gom tất cả lại trong bảng tổng hợp." Rồi quay lại slide 16.

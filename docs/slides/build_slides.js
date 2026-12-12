@@ -93,6 +93,36 @@ function table(s, x, y, colW, rows, o = {}) {
   txt(s, "Hà Nội, 2026", { x: W - X0 - 3, y: 5.45, w: 3, h: 0.4, fontSize: 15, color: MU, align: "right" });
 }
 
+// ================= 1b. Đặt vấn đề (dẫn dắt)
+{
+  const s = slide("Mở đầu", "Trợ lý AI rất tiện, nhưng cái tiện có giá", null, "");
+  // trái: câu người dùng gõ → kết quả
+  txt(s, "Người dùng chỉ cần gõ", { x: X0, y: 2.0, w: 5.2, h: 0.35, fontSize: 14, color: MU });
+  s.addShape("rect", { x: X0, y: 2.45, w: 5.2, h: 0.9, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
+  txt(s, "“ăn trưa 45k, đổ xăng 70k”", { x: X0 + 0.25, y: 2.45, w: 4.8, h: 0.9, fontSize: 24, bold: true, valign: "middle" });
+  txt(s, "↓", { x: X0, y: 3.45, w: 5.2, h: 0.45, fontSize: 22, color: MU, align: "center" });
+  s.addShape("rect", { x: X0, y: 3.95, w: 5.2, h: 0.9, fill: { color: "FFFFFF" }, line: { color: INK, width: 1 } });
+  txt(s, "Trợ lý tạo sẵn 2 phiếu thu chi để duyệt", { x: X0 + 0.25, y: 3.95, w: 4.8, h: 0.9, fontSize: 17, bold: true, valign: "middle" });
+  // phải: ba cái giá
+  txt(s, "Đổi lại", { x: 7.0, y: 2.0, w: 5.4, h: 0.35, fontSize: 14, bold: true, color: RED });
+  [
+    ["Phải chờ", "Mỗi câu chờ máy chủ AI vài giây và tốn token"],
+    ["Lộ dữ liệu", "Số điện thoại, số tài khoản bị gửi ra khỏi máy"],
+    ["Có thể bị lừa", "AI được quyền tạo, sửa, xóa dữ liệu tài chính"],
+  ].forEach((r, i) => {
+    const y = 2.45 + i * 0.85;
+    rule(s, 7.0, y, 5.4, i ? LINE : INK, i ? 0.75 : 1.5);
+    txt(s, String(i + 1), { x: 7.0, y: y + 0.1, w: 0.5, h: 0.6, fontSize: 24, bold: true, color: RED });
+    txt(s, r[0], { x: 7.55, y: y + 0.1, w: 4.85, h: 0.35, fontSize: 17, bold: true });
+    txt(s, r[1], { x: 7.55, y: y + 0.45, w: 4.85, h: 0.35, fontSize: 13, color: MU });
+  });
+  // câu hỏi của đề tài
+  rule(s, X0, 5.35, CW, RED, 1.5);
+  txt(s, "Câu hỏi của đề tài", { x: X0, y: 5.5, w: 5, h: 0.3, fontSize: 12, bold: true, color: RED });
+  txt(s, "Giữ được cái tiện đó mà app vẫn nhanh, vẫn an toàn không? Và chứng minh được bằng số đo?",
+    { x: X0, y: 5.85, w: CW, h: 0.8, fontSize: 22, bold: true });
+}
+
 // ================= 2. Nội dung
 {
   const s = slide("Nội dung", "Trình bày gồm sáu phần", null, "");
@@ -208,10 +238,10 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 7. H1 – APK
 {
-  const s = slide("03 · Hiệu năng · H1", "File cài đặt nhỏ đi gần bảy lần", "Chỉ bật R8, công cụ bỏ mã thừa có sẵn của Android, khi chưa thêm phần mã hóa dữ liệu", "");
+  const s = slide("03 · Hiệu năng · H1", "File cài đặt nhỏ đi hơn bảy lần", "Chỉ bật R8, công cụ bỏ mã thừa có sẵn của Android, khi chưa thêm phần mã hóa dữ liệu", "");
   kpi(s, X0, 2.1, 3.6, "Dung lượng file cài (APK)", "−86,5%", "13,7 MB → 1,8 MB", null, { color: RED, size: 48 });
   kpi(s, X0 + 3.95, 2.1, 3.6, "Phần mã chương trình", "−94%", "47,6 MB → 2,8 MB", null, { size: 48 });
-  kpi(s, X0 + 7.9, 2.1, 3.6, "Khi thêm thư viện mã hóa", "9,7 MB", "Thư viện có sẵn bản cho 4 loại chip", "Tải qua Google Play, mỗi máy chỉ nhận 1 bản: vẫn nhỏ hơn bản gốc ~29%", { size: 48 });
+  kpi(s, X0 + 7.9, 2.1, 3.6, "Khi thêm thư viện mã hóa", "9,7 MB", "Vẫn nhỏ hơn bản gốc 29%", "Thư viện mã hóa có 4 bản cho 4 loại chip; qua Google Play mỗi máy chỉ tải 1 bản", { size: 48 });
   txt(s, "Dung lượng file cài (MB)", { x: X0, y: 4.75, w: 6, h: 0.35, fontSize: 13, color: MU });
   hbar(s, X0, 5.15, 3.0, 7.0, "Bản gốc", 13.7, 13.7, "BDBDBD", "13,7");
   hbar(s, X0, 5.65, 3.0, 7.0, "Tối ưu, chỉ bật R8", 1.8, 13.7, RED, "1,8");
@@ -223,9 +253,9 @@ function table(s, x, y, colW, rows, o = {}) {
   const s = slide("03 · Hiệu năng · H1", "Mở app nhanh hơn 29,5%", "Thời gian từ lúc bấm mở đến khi hiện màn hình đầu tiên · OPPO Find X8 · mỗi bản đo 30 lần, chia 5 vòng", "");
   const R = ["Vòng 1", "Vòng 2", "Vòng 3", "Vòng 4", "Vòng 5"];
   s.addChart("bar", [
-    { name: "Bản gốc", labels: R, values: [275, 282, 275, 282, 296] },
-    { name: "Tối ưu, chưa biên dịch sẵn", labels: R, values: [232, 233, 240, 291, 245] },
-    { name: "Tối ưu, có biên dịch sẵn", labels: R, values: [185, 190, 195, 207, 203] },
+    { name: "Bản gốc", labels: R, values: [275, 282.5, 275.5, 282, 296.5] },
+    { name: "Tối ưu, chưa biên dịch sẵn", labels: R, values: [232.5, 233, 240, 291.5, 245.5] },
+    { name: "Tối ưu, có biên dịch sẵn", labels: R, values: [185, 190.5, 195, 207.5, 203.5] },
   ], {
     x: 0.7, y: 2.0, w: 8.0, h: 4.8, barDir: "col", barGapWidthPct: 60, chartColors: ["C9C9C9", "8A8A8A", RED],
     showLegend: true, legendPos: "b", legendFontFace: F, legendFontSize: 12, legendColor: MU,
@@ -234,11 +264,11 @@ function table(s, x, y, colW, rows, o = {}) {
     valAxisMinVal: 0, valAxisMaxVal: 300, valAxisMajorUnit: 50, valAxisTitle: "mili giây", showValAxisTitle: true,
     valAxisTitleFontSize: 11, valAxisTitleColor: MU, valGridLine: { color: "E6E6E6", size: 0.5 }, valAxisLineShow: false, catAxisLineColor: LINE,
   });
-  table(s, 9.1, 2.1, [2.15, 1.2], [
+  table(s, 9.1, 2.1, [2.6, 0.75], [
     ["Phiên bản", "ms"],
     ["Bản gốc", "281"],
-    ["Chỉ bật R8", "240"],
-    ["R8 + biên dịch sẵn", "198"],
+    ["Tối ưu, chưa biên dịch", "240"],
+    ["Tối ưu, có biên dịch", "198"],
   ], { fontSize: 15, rowH: 0.5 });
   txt(s, "−29,5%", { x: 9.1, y: 4.45, w: 3.4, h: 0.9, fontSize: 48, bold: true, color: RED });
   txt(s, "Bản đầy đủ nhanh hơn bản gốc ở cả 5 vòng. Lần chậm nhất của nó (249 ms) vẫn nhanh hơn lần nhanh nhất của bản gốc (257 ms).",
@@ -291,12 +321,12 @@ function table(s, x, y, colW, rows, o = {}) {
   const s = slide("03 · Hiệu năng · H3", "Để yên thì không vẽ lại màn hình", "Để yên trang chủ 10 giây trên OPPO Find X8, đo 6 lần", "");
   txt(s, "Số khung hình vẽ trong 10 giây", { x: X0, y: 2.1, w: 5, h: 0.35, fontSize: 14, bold: true });
   hbar(s, X0, 2.55, 2.3, 3.0, "Bản gốc", 612, 612, "BDBDBD", "612");
-  hbar(s, X0, 3.05, 2.3, 3.0, "Tối ưu, tắt H3", 611, 612, "7A7A7A", "611");
-  hbar(s, X0, 3.55, 2.3, 3.0, "Tối ưu, bật H3", 0, 612, RED, "0");
+  hbar(s, X0, 3.05, 2.3, 3.0, "Tối ưu, tắt riêng H3", 611, 612, "7A7A7A", "611");
+  hbar(s, X0, 3.55, 2.3, 3.0, "Bản tối ưu", 0, 612, RED, "0");
   txt(s, "Thời gian CPU trong 10 giây (ms)", { x: X0 + 6.2, y: 2.1, w: 5, h: 0.35, fontSize: 14, bold: true });
   hbar(s, X0 + 6.2, 2.55, 2.3, 2.6, "Bản gốc", 4770, 4770, "BDBDBD", "4.770");
-  hbar(s, X0 + 6.2, 3.05, 2.3, 2.6, "Tối ưu, tắt H3", 3065, 4770, "7A7A7A", "3.065");
-  hbar(s, X0 + 6.2, 3.55, 2.3, 2.6, "Tối ưu, bật H3", 10, 4770, RED, "10");
+  hbar(s, X0 + 6.2, 3.05, 2.3, 2.6, "Tối ưu, tắt riêng H3", 3065, 4770, "7A7A7A", "3.065");
+  hbar(s, X0 + 6.2, 3.55, 2.3, 2.6, "Bản tối ưu", 10, 4770, RED, "10");
   rule(s, X0, 4.6, CW, LINE, 0.75);
   txt(s, "~61 → 0", { x: X0, y: 4.85, w: 3.6, h: 0.8, fontSize: 40, bold: true, color: RED });
   txt(s, "khung hình mỗi giây khi không ai chạm vào", { x: X0, y: 5.65, w: 3.6, h: 0.6, fontSize: 13, color: MU });
@@ -314,7 +344,7 @@ function table(s, x, y, colW, rows, o = {}) {
   const L = [
     ["1", "Đánh dấu dữ liệu", "Ghi chú lấy từ dữ liệu được đóng khung riêng; ghi chú chứa câu lệnh bị thay bằng [đã lọc]"],
     ["2", "Đúng ý người dùng", "Phiếu xóa chỉ hợp lệ khi người dùng thật sự nói “xóa”, phiếu ngân sách khi nói “ngân sách”"],
-    ["3", "Kiểm tra giá trị, duyệt từng phiếu", "Số tiền phải từ 1 đ đến 1 tỷ đ; thao tác xóa, sửa phải duyệt từng phiếu"],
+    ["3", "Kiểm tra giá trị, duyệt từng phiếu", "Giao dịch tối đa 10 tỷ đ, ngân sách tối đa 1 tỷ đ/tháng; xóa, sửa, đặt ngân sách phải duyệt từng phiếu"],
   ];
   L.forEach((t, i) => {
     const y = 2.15 + i * 1.3;
@@ -332,10 +362,10 @@ function table(s, x, y, colW, rows, o = {}) {
   const s = slide("04 · Bảo mật · B2", "Che thông tin cá nhân trước khi gửi đi", "Thử 30 câu, trong đó 20 câu chứa tổng cộng 26 thông tin cá nhân", "");
   txt(s, "Ví dụ", { x: X0, y: 2.1, w: 3, h: 0.35, fontSize: 14, bold: true });
   s.addShape("rect", { x: X0, y: 2.5, w: 6.4, h: 0.65, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
-  txt(s, "Nạp 100k cho số 0912345678", { x: X0 + 0.2, y: 2.5, w: 6.0, h: 0.65, fontSize: 15, fontFace: "Courier New", valign: "middle" });
+  txt(s, "Trả shipper 45k, sđt 0987 654 321", { x: X0 + 0.2, y: 2.5, w: 6.0, h: 0.65, fontSize: 15, fontFace: "Courier New", valign: "middle" });
   txt(s, "↓ che ngay trên điện thoại, trước khi gửi", { x: X0, y: 3.2, w: 6.4, h: 0.4, fontSize: 12, color: MU });
   s.addShape("rect", { x: X0, y: 3.6, w: 6.4, h: 0.65, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
-  txt(s, [{ text: "Nạp 100k cho số " }, { text: "[SĐT_1]", options: { color: RED, bold: true } }],
+  txt(s, [{ text: "Trả shipper 45k, sđt " }, { text: "[SĐT_1]", options: { color: RED, bold: true } }],
     { x: X0 + 0.2, y: 3.6, w: 6.0, h: 0.65, fontSize: 15, fontFace: "Courier New", valign: "middle" });
   txt(s, "Che email, số điện thoại, số thẻ, căn cước, số tài khoản. Số tiền như “45k”, “2tr” không bị che nhầm. Trên màn hình, người dùng vẫn thấy số thật.",
     { x: X0, y: 4.4, w: 6.4, h: 0.9, fontSize: 13, color: MU });
@@ -404,7 +434,7 @@ function table(s, x, y, colW, rows, o = {}) {
   const s = slide("06 · Kết luận", "Kết luận và hướng phát triển", null, "");
   txt(s, "Bài học", { x: X0, y: 1.9, w: 5.5, h: 0.4, fontSize: 16, bold: true, color: RED });
   [
-    ["Phải đo trên máy thật", "Máy ảo không phân biệt được hai bản; lỗi chậm do mã hóa chỉ lộ ra trên máy thật."],
+    ["Phải đo trên máy thật", "Máy ảo không phân biệt được hai bản; lỗi chậm do mã hóa được phát hiện nhờ đo trên máy thật."],
     ["Bảo mật cũng phải đo tốc độ", "Mã hóa với thiết lập mặc định làm app mở chậm 2,5 lần."],
     ["Kiểm tra mọi đường dữ liệu đi ra", "Bỏ sót dịch vụ JEV khiến lần đo đầu cho kết quả sai."],
   ].forEach((t, i) => {
