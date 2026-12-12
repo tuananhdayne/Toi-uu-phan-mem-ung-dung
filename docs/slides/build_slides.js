@@ -93,36 +93,6 @@ function table(s, x, y, colW, rows, o = {}) {
   txt(s, "Hà Nội, 2026", { x: W - X0 - 3, y: 5.45, w: 3, h: 0.4, fontSize: 15, color: MU, align: "right" });
 }
 
-// ================= 1b. Đặt vấn đề (dẫn dắt)
-{
-  const s = slide("Mở đầu", "Trợ lý AI rất tiện, nhưng cái tiện có giá", null, "");
-  // trái: câu người dùng gõ → kết quả
-  txt(s, "Người dùng chỉ cần gõ", { x: X0, y: 2.0, w: 5.2, h: 0.35, fontSize: 14, color: MU });
-  s.addShape("rect", { x: X0, y: 2.45, w: 5.2, h: 0.9, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
-  txt(s, "“ăn trưa 45k, đổ xăng 70k”", { x: X0 + 0.25, y: 2.45, w: 4.8, h: 0.9, fontSize: 24, bold: true, valign: "middle" });
-  txt(s, "↓", { x: X0, y: 3.45, w: 5.2, h: 0.45, fontSize: 22, color: MU, align: "center" });
-  s.addShape("rect", { x: X0, y: 3.95, w: 5.2, h: 0.9, fill: { color: "FFFFFF" }, line: { color: INK, width: 1 } });
-  txt(s, "Trợ lý tạo sẵn 2 phiếu thu chi để duyệt", { x: X0 + 0.25, y: 3.95, w: 4.8, h: 0.9, fontSize: 17, bold: true, valign: "middle" });
-  // phải: ba cái giá
-  txt(s, "Đổi lại", { x: 7.0, y: 2.0, w: 5.4, h: 0.35, fontSize: 14, bold: true, color: RED });
-  [
-    ["Phải chờ", "Mỗi câu chờ máy chủ AI vài giây và tốn token"],
-    ["Lộ dữ liệu", "Số điện thoại, số tài khoản bị gửi ra khỏi máy"],
-    ["Có thể bị lừa", "AI được quyền tạo, sửa, xóa dữ liệu tài chính"],
-  ].forEach((r, i) => {
-    const y = 2.45 + i * 0.85;
-    rule(s, 7.0, y, 5.4, i ? LINE : INK, i ? 0.75 : 1.5);
-    txt(s, String(i + 1), { x: 7.0, y: y + 0.1, w: 0.5, h: 0.6, fontSize: 24, bold: true, color: RED });
-    txt(s, r[0], { x: 7.55, y: y + 0.1, w: 4.85, h: 0.35, fontSize: 17, bold: true });
-    txt(s, r[1], { x: 7.55, y: y + 0.45, w: 4.85, h: 0.35, fontSize: 13, color: MU });
-  });
-  // câu hỏi của đề tài
-  rule(s, X0, 5.35, CW, RED, 1.5);
-  txt(s, "Câu hỏi của đề tài", { x: X0, y: 5.5, w: 5, h: 0.3, fontSize: 12, bold: true, color: RED });
-  txt(s, "Giữ được cái tiện đó mà app vẫn nhanh, vẫn an toàn không? Và chứng minh được bằng số đo?",
-    { x: X0, y: 5.85, w: CW, h: 0.8, fontSize: 22, bold: true });
-}
-
 // ================= 2. Nội dung
 {
   const s = slide("Nội dung", "Trình bày gồm sáu phần", null, "");
