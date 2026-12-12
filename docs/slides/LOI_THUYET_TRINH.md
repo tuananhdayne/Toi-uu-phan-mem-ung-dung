@@ -1,4 +1,4 @@
-# Lời thuyết trình (~20 phút)
+# Lời thuyết trình (~23 phút, 21 slide)
 
 Đây là tệp gốc: sửa lời ở đây rồi chạy lại `node docs/slides/build_slides.js docs/slides/Slide_ToiUu_PhanMem.pptx`, phần ghi chú (Notes) của slide sẽ cập nhật theo.
 

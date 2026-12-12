@@ -2,7 +2,7 @@
 
 ## Demo (chèn sau slide 17, khoảng 3 phút)
 
-Phần này không đưa vào ghi chú slide. Demo cộng với 20 phút nói là khoảng 23 phút. Nếu bị giới hạn thời gian thì bỏ cảnh 4 (B1) trước.
+Phần này không đưa vào ghi chú slide. Demo cộng với khoảng 23 phút nói là khoảng 26 phút. Nếu bị giới hạn thời gian thì bỏ cảnh 4 (B1) trước.
 
 ### Chuẩn bị (làm xong trước giờ thuyết trình)
 
