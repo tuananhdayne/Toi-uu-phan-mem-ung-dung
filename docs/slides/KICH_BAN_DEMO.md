@@ -1,6 +1,6 @@
 # Kịch bản demo (bản nháp, để sau)
 
-## Demo (chèn sau slide 14, khoảng 3 phút)
+## Demo (chèn sau slide 17, khoảng 3 phút)
 
 Phần này không đưa vào ghi chú slide. Demo cộng với 20 phút nói là khoảng 23 phút. Nếu bị giới hạn thời gian thì bỏ cảnh 4 (B1) trước.
 
@@ -22,7 +22,7 @@ Lời nói: "Sau đây nhóm em demo nhanh trên chính điện thoại đã dù
 
 Thao tác: bật "Hiển thị cập nhật bề mặt". Mở bản `.base`, để yên ở trang chủ vài giây. Rồi mở bản `.opt`, cũng để yên. Xong thì tắt tùy chọn này đi.
 
-Lời nói: "Em bật chế độ nháy màn hình mỗi khi app vẽ lại. Bản gốc thì dù em không chạm vào gì, màn hình vẫn nháy liên tục, đó là 61 khung hình mỗi giây em nói ở slide 11. Bản tối ưu đứng yên thì không nháy nữa."
+Lời nói: "Em bật chế độ nháy màn hình mỗi khi app vẽ lại. Bản gốc thì dù em không chạm vào gì, màn hình vẫn nháy liên tục, đó là 61 khung hình mỗi giây em nói ở slide 14. Bản tối ưu đứng yên thì không nháy nữa."
 
 ### Cảnh 2 · H2, định tuyến lai (0:50)
 
@@ -60,4 +60,4 @@ Lưu ý: kết quả này phụ thuộc LLM. Nếu bản gốc lại từ chối
 
 ### Kết thúc demo (0:05)
 
-Lời nói: "Đó là bốn kỹ thuật nhìn thấy được bằng mắt. Giờ em gom tất cả lại trong bảng tổng hợp." Rồi quay lại slide 15.
+Lời nói: "Đó là bốn kỹ thuật nhìn thấy được bằng mắt. Giờ em gom tất cả lại trong bảng tổng hợp." Rồi quay lại slide 18.

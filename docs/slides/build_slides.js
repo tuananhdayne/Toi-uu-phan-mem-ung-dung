@@ -97,12 +97,12 @@ function table(s, x, y, colW, rows, o = {}) {
 {
   const s = slide("Nội dung", "Trình bày gồm sáu phần", null, "");
   const items = [
-    ["01", "Đặt vấn đề", "Ứng dụng gốc và tám hạn chế"],
-    ["02", "Phương pháp", "Cách so sánh hai bản cho công bằng"],
-    ["03", "Hiệu năng", "Nhẹ hơn, mở nhanh hơn, ít chờ AI hơn"],
-    ["04", "Bảo mật", "AI khó bị lừa, dữ liệu không bị lộ"],
-    ["05", "Tổng hợp và giới hạn", "Kết quả và những gì chưa đo được"],
-    ["06", "Kết luận", "Bài học và hướng phát triển"],
+    ["01", "Tổng quan", "Tối ưu một ứng dụng di động gồm những gì"],
+    ["02", "Phạm vi và kỹ thuật", "Tối ưu gì, hiện nay dùng gì, nhóm chọn gì"],
+    ["03", "Phương pháp đo", "So sánh hai bản cho công bằng"],
+    ["04", "Hiệu năng", "Nhẹ hơn, mở nhanh hơn, ít chờ AI hơn"],
+    ["05", "Bảo mật", "AI khó bị lừa, dữ liệu không bị lộ"],
+    ["06", "Kết quả và kết luận", "Tổng hợp, giới hạn, hướng phát triển"],
   ];
   items.forEach((it, i) => {
     const x = X0 + (i % 3) * 3.95, y = 2.1 + Math.floor(i / 3) * 2.3;
@@ -113,9 +113,40 @@ function table(s, x, y, colW, rows, o = {}) {
   });
 }
 
+// ================= 3a. Các hướng tối ưu
+{
+  const s = slide("01 · Tổng quan", "Tối ưu một ứng dụng di động gồm những gì?", "Hai nhóm mục tiêu lớn; đề tài này đụng tới cả hai", "");
+  const cols = [
+    ["Hiệu năng", [
+      ["Tốc độ", "Mở app nhanh, phản hồi thao tác nhanh"],
+      ["Độ mượt", "Giao diện không giật, không vẽ lại thừa"],
+      ["Tài nguyên", "Dung lượng file cài, bộ nhớ, CPU, pin"],
+      ["Mạng và dịch vụ", "Số lần gọi máy chủ, lượng dữ liệu, chi phí"],
+    ]],
+    ["Bảo mật", [
+      ["Dữ liệu lưu trên máy", "Không đọc được nếu file bị lấy ra ngoài"],
+      ["Dữ liệu truyền đi", "Mã hóa đường truyền, không gửi thứ không cần"],
+      ["Bí mật trong app", "Khóa API, mã nguồn không bị lấy khi dịch ngược"],
+      ["Rủi ro riêng của AI", "AI bị lừa làm bậy, AI làm lộ dữ liệu"],
+    ]],
+  ];
+  cols.forEach((c, ci) => {
+    const x = X0 + ci * 6.0;
+    txt(s, c[0], { x, y: 2.05, w: 5.5, h: 0.4, fontSize: 18, bold: true, color: RED });
+    c[1].forEach((r, i) => {
+      const y = 2.55 + i * 0.9;
+      rule(s, x, y, 5.55, i ? LINE : INK, i ? 0.75 : 1.5);
+      txt(s, r[0], { x, y: y + 0.12, w: 5.5, h: 0.35, fontSize: 16, bold: true });
+      txt(s, r[1], { x, y: y + 0.47, w: 5.5, h: 0.35, fontSize: 13, color: MU });
+    });
+  });
+  txt(s, "Nguyên tắc chung: đo trước → tối ưu → đo lại. Tối ưu nào cũng có đánh đổi, nên phải đo cả lợi lẫn hại.",
+    { x: X0, y: 6.25, w: CW, h: 0.4, fontSize: 14, bold: true });
+}
+
 // ================= 3. Ứng dụng gốc
 {
-  const s = slide("01 · Đặt vấn đề", "Ứng dụng Tài Chính Cá Nhân", "Ứng dụng Android ghi thu chi, đặt ngân sách, xem thống kê, có trợ lý AI", "");
+  const s = slide("02 · Phạm vi đề tài", "Đối tượng: ứng dụng Tài Chính Cá Nhân", "Ứng dụng Android ghi thu chi, đặt ngân sách, xem thống kê, có trợ lý AI", "");
   ["01_trang_chu.png", "02_tro_ly_ai.png", "05_ngan_sach.png"].forEach((f, i) => {
     const x = X0 + i * 2.2;
     s.addImage({ path: path.join(SS, f), x, y: 2.15, w: 1.98, h: 4.4 });
@@ -136,7 +167,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 4. Tám hạn chế
 {
-  const s = slide("01 · Đặt vấn đề", "Tám hạn chế của bản gốc", "Dòng đậm: người dùng gặp vấn đề gì · dòng xám: nguyên nhân kỹ thuật · bên phải: kỹ thuật xử lý", "");
+  const s = slide("02 · Phạm vi đề tài", "Phạm vi: tám vấn đề nhóm tối ưu", "Chỉ tối ưu phần ứng dụng trên điện thoại · dòng đậm: người dùng gặp gì · dòng xám: nguyên nhân", "");
   const cols = [
     ["Hiệu năng", [
       ["App nặng, chứa nhiều mã thừa", "Chưa bật R8: APK 13,7 MB, mang cả thư viện thừa", "H1"],
@@ -164,9 +195,101 @@ function table(s, x, y, colW, rows, o = {}) {
   });
 }
 
+// ================= 5a. Kỹ thuật hiện nay – hiệu năng
+{
+  const s = slide("02 · Kỹ thuật hiện nay", "Tối ưu hiệu năng: các kỹ thuật đang được dùng", "Chữ đỏ kèm mã: kỹ thuật nhóm áp dụng trong đề tài", "");
+  const cols = [
+    ["Khởi động và dung lượng", [
+      ["R8 / ProGuard", "Bỏ mã thừa, rút gọn tên khi build", "H1"],
+      ["Baseline Profile", "Biên dịch sẵn phần mã chạy lúc mở app", "H1"],
+      ["App Bundle", "Mỗi máy chỉ tải phần hợp với máy đó", ""],
+      ["Khởi tạo trễ", "Việc chưa cần ngay thì để làm sau", ""],
+    ]],
+    ["Giao diện và pin", [
+      ["Giảm vẽ lại giao diện", "Chỉ vẽ khi có thay đổi thật", "H3"],
+      ["Phân trang, bộ nhớ đệm", "Không tải lại toàn bộ dữ liệu mỗi lần", ""],
+      ["Tải ảnh đúng kích thước", "Không giải mã ảnh to hơn chỗ hiển thị", ""],
+      ["Việc nặng ra luồng nền", "Luồng giao diện chỉ lo vẽ", ""],
+    ]],
+    ["Ứng dụng có AI", [
+      ["Xử lý lai máy và máy chủ", "Việc đơn giản làm ngay trên máy", "H2"],
+      ["Mô hình AI nhỏ trên máy", "Không cần mạng, nhưng cần máy đủ mạnh", ""],
+      ["Rút gọn prompt, cache", "Gửi ít chữ hơn, dùng lại câu trả lời", ""],
+      ["Trả lời dạng dòng chảy", "Hiện chữ dần để bớt cảm giác chờ", ""],
+    ]],
+  ];
+  cols.forEach((c, ci) => {
+    const x = X0 + ci * 3.95;
+    txt(s, c[0], { x, y: 2.0, w: 3.6, h: 0.4, fontSize: 15, bold: true });
+    c[1].forEach((r, i) => {
+      const y = 2.5 + i * 1.02;
+      rule(s, x, y, 3.6, i ? LINE : INK, i ? 0.75 : 1.5);
+      txt(s, r[0], { x, y: y + 0.1, w: r[2] ? 2.95 : 3.6, h: 0.35, fontSize: 14, bold: true, color: r[2] ? RED : INK });
+      if (r[2]) txt(s, r[2], { x: x + 2.95, y: y + 0.1, w: 0.65, h: 0.35, fontSize: 14, bold: true, color: RED, align: "right" });
+      txt(s, r[1], { x, y: y + 0.45, w: 3.6, h: 0.5, fontSize: 12, color: MU });
+    });
+  });
+}
+
+// ================= 5b. Kỹ thuật hiện nay – bảo mật
+{
+  const s = slide("02 · Kỹ thuật hiện nay", "Bảo mật: các kỹ thuật đang được dùng", "Chữ đỏ kèm mã: kỹ thuật nhóm áp dụng trong đề tài", "");
+  const cols = [
+    ["Dữ liệu trên máy", [
+      ["Mã hóa cơ sở dữ liệu", "Ví dụ SQLCipher: mã hóa toàn bộ file", "B3"],
+      ["Giữ khóa trong Keystore", "Khóa nằm trong phần cứng an toàn", "B3"],
+      ["Tắt sao lưu ra ngoài", "Dữ liệu không bị chép khỏi máy", "B3"],
+      ["Vân tay, khuôn mặt", "Xác thực trước khi mở dữ liệu", ""],
+    ]],
+    ["Đường truyền và bí mật", [
+      ["Không nhúng khóa trong app", "Dịch ngược app không lấy được khóa", "B3"],
+      ["Chỉ cho kết nối HTTPS", "Chặn kết nối không mã hóa", "B3"],
+      ["Ghim chứng chỉ", "Chỉ tin đúng máy chủ của mình", ""],
+      ["Kiểm tra toàn vẹn app", "Phát hiện app bị sửa, máy bị root", ""],
+    ]],
+    ["Ứng dụng có AI", [
+      ["Tách dữ liệu khỏi lệnh", "AI không coi nội dung dữ liệu là lệnh", "B1"],
+      ["Giới hạn quyền của AI", "Kiểm tra đề xuất, người dùng duyệt", "B1"],
+      ["Che thông tin cá nhân", "Không gửi SĐT, số tài khoản ra ngoài", "B2"],
+      ["Bộ lọc câu vào, câu ra", "Chặn câu lạc đề, câu độc hại", ""],
+    ]],
+  ];
+  cols.forEach((c, ci) => {
+    const x = X0 + ci * 3.95;
+    txt(s, c[0], { x, y: 2.0, w: 3.6, h: 0.4, fontSize: 15, bold: true });
+    c[1].forEach((r, i) => {
+      const y = 2.5 + i * 1.02;
+      rule(s, x, y, 3.6, i ? LINE : INK, i ? 0.75 : 1.5);
+      txt(s, r[0], { x, y: y + 0.1, w: r[2] ? 2.95 : 3.6, h: 0.35, fontSize: 14, bold: true, color: r[2] ? RED : INK });
+      if (r[2]) txt(s, r[2], { x: x + 2.95, y: y + 0.1, w: 0.65, h: 0.35, fontSize: 14, bold: true, color: RED, align: "right" });
+      txt(s, r[1], { x, y: y + 0.45, w: 3.6, h: 0.5, fontSize: 12, color: MU });
+    });
+  });
+}
+
+// ================= 6. Sáu kỹ thuật
+{
+  const s = slide("02 · Kỹ thuật áp dụng", "Sáu kỹ thuật nhóm áp dụng", "Chọn kỹ thuật giải quyết đúng tám vấn đề, làm được trong app, và đo được trước – sau", "");
+  const k = [
+    ["H1", "Thu gọn mã, biên dịch sẵn", "Bỏ mã thừa bằng R8; biên dịch trước phần chạy lúc mở app bằng Baseline Profile"],
+    ["H2", "Định tuyến AI lai", "Câu ghi chép đơn giản xử lý ngay trên máy, không gọi AI"],
+    ["H3", "Hiệu ứng chỉ chạy khi cần", "Màn hình đứng yên thì không vẽ lại"],
+    ["B1", "Chặn AI làm bậy", "Kiểm tra mọi đề xuất của AI trước khi tới tay người dùng"],
+    ["B2", "Che thông tin cá nhân", "Thay SĐT, số tài khoản bằng nhãn trước khi gửi đi"],
+    ["B3", "Giấu khóa, mã hóa dữ liệu", "Không để khóa API trong app; mã hóa toàn bộ dữ liệu trên máy"],
+  ];
+  k.forEach((t, i) => {
+    const x = X0 + (i % 3) * 3.95, y = 2.0 + Math.floor(i / 3) * 2.35;
+    rule(s, x, y, 3.6);
+    txt(s, t[0], { x, y: y + 0.15, w: 1.2, h: 0.6, fontSize: 30, bold: true, color: RED });
+    txt(s, t[1], { x, y: y + 0.85, w: 3.6, h: 0.45, fontSize: 18, bold: true });
+    txt(s, t[2], { x, y: y + 1.3, w: 3.6, h: 0.8, fontSize: 13, color: MU });
+  });
+}
+
 // ================= 5. Phương pháp
 {
-  const s = slide("02 · Phương pháp", "So sánh công bằng: cùng mã nguồn, cùng điện thoại", null, "");
+  const s = slide("03 · Phương pháp đo", "So sánh công bằng: cùng mã nguồn, cùng điện thoại", null, "");
   const m = [
     ["Hai bản từ một mã nguồn", "Bản gốc và bản tối ưu cài song song trên cùng máy, chỉ khác ở các kỹ thuật được bật."],
     ["Bật, tắt từng kỹ thuật", "Mỗi kỹ thuật có công tắc riêng. Tắt đúng một cái để biết cải thiện đến từ đâu."],
@@ -186,29 +309,9 @@ function table(s, x, y, colW, rows, o = {}) {
   ], { right: false, fontSize: 14 });
 }
 
-// ================= 6. Sáu kỹ thuật
-{
-  const s = slide("02 · Phương pháp", "Sáu kỹ thuật: ba cho tốc độ, ba cho an toàn", null, "");
-  const k = [
-    ["H1", "Thu gọn mã, biên dịch sẵn", "Bỏ mã thừa bằng R8; biên dịch trước phần chạy lúc mở app bằng Baseline Profile"],
-    ["H2", "Định tuyến AI lai", "Câu ghi chép đơn giản xử lý ngay trên máy, không gọi AI"],
-    ["H3", "Hiệu ứng chỉ chạy khi cần", "Màn hình đứng yên thì không vẽ lại"],
-    ["B1", "Chặn AI làm bậy", "Kiểm tra mọi đề xuất của AI trước khi tới tay người dùng"],
-    ["B2", "Che thông tin cá nhân", "Thay SĐT, số tài khoản bằng nhãn trước khi gửi đi"],
-    ["B3", "Giấu khóa, mã hóa dữ liệu", "Không để khóa API trong app; mã hóa toàn bộ dữ liệu trên máy"],
-  ];
-  k.forEach((t, i) => {
-    const x = X0 + (i % 3) * 3.95, y = 2.0 + Math.floor(i / 3) * 2.35;
-    rule(s, x, y, 3.6);
-    txt(s, t[0], { x, y: y + 0.15, w: 1.2, h: 0.6, fontSize: 30, bold: true, color: RED });
-    txt(s, t[1], { x, y: y + 0.85, w: 3.6, h: 0.45, fontSize: 18, bold: true });
-    txt(s, t[2], { x, y: y + 1.3, w: 3.6, h: 0.8, fontSize: 13, color: MU });
-  });
-}
-
 // ================= 7. H1 – APK
 {
-  const s = slide("03 · Hiệu năng · H1", "File cài đặt nhỏ đi hơn bảy lần", "Chỉ bật R8, công cụ bỏ mã thừa có sẵn của Android, khi chưa thêm phần mã hóa dữ liệu", "");
+  const s = slide("04 · Hiệu năng · H1", "File cài đặt nhỏ đi hơn bảy lần", "Chỉ bật R8, công cụ bỏ mã thừa có sẵn của Android, khi chưa thêm phần mã hóa dữ liệu", "");
   kpi(s, X0, 2.1, 3.6, "Dung lượng file cài (APK)", "−86,5%", "13,7 MB → 1,8 MB", null, { color: RED, size: 48 });
   kpi(s, X0 + 3.95, 2.1, 3.6, "Phần mã chương trình", "−94%", "47,6 MB → 2,8 MB", null, { size: 48 });
   kpi(s, X0 + 7.9, 2.1, 3.6, "Khi thêm thư viện mã hóa", "9,7 MB", "Vẫn nhỏ hơn bản gốc 29%", "Thư viện mã hóa có 4 bản cho 4 loại chip; qua Google Play mỗi máy chỉ tải 1 bản", { size: 48 });
@@ -220,7 +323,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 8. H1 – khởi động
 {
-  const s = slide("03 · Hiệu năng · H1", "Mở app nhanh hơn 29,5%", "Thời gian từ lúc bấm mở đến khi hiện màn hình đầu tiên · OPPO Find X8 · mỗi bản đo 30 lần, chia 5 vòng", "");
+  const s = slide("04 · Hiệu năng · H1", "Mở app nhanh hơn 29,5%", "Thời gian từ lúc bấm mở đến khi hiện màn hình đầu tiên · OPPO Find X8 · mỗi bản đo 30 lần, chia 5 vòng", "");
   const R = ["Vòng 1", "Vòng 2", "Vòng 3", "Vòng 4", "Vòng 5"];
   s.addChart("bar", [
     { name: "Bản gốc", labels: R, values: [275, 282.5, 275.5, 282, 296.5] },
@@ -247,7 +350,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 9. H1 – phát hiện PBKDF2
 {
-  const s = slide("03 · Hiệu năng · H1", "Đo mới thấy: mã hóa làm app mở chậm 2,5 lần", "Lần đo đầu, bản tối ưu mở app chậm hơn hẳn bản gốc", "");
+  const s = slide("04 · Hiệu năng · H1", "Đo mới thấy: mã hóa làm app mở chậm 2,5 lần", "Lần đo đầu, bản tối ưu mở app chậm hơn hẳn bản gốc", "");
   txt(s, "Thời gian mở app của bản tối ưu, tính bằng bội số so với bản gốc đo cùng lúc", { x: X0, y: 2.15, w: 11, h: 0.35, fontSize: 13, color: MU });
   hbar(s, X0, 2.65, 2.4, 5.0, "Lần đo đầu", 2.45, 2.45, "7A7A7A", "");
   txt(s, "2,45 lần  (557 ms, bản gốc 227 ms)", { x: X0 + 2.4 + 5.0 + 0.12, y: 2.65, w: 4.2, h: 0.42, fontSize: 13, bold: true, valign: "middle" });
@@ -272,7 +375,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 10. H2
 {
-  const s = slide("03 · Hiệu năng · H2", "Câu đơn giản không cần hỏi AI", "Thử 40 câu tiếng Việt với AI thật: 24 câu ghi chép đơn giản, 16 câu cần AI", "");
+  const s = slide("04 · Hiệu năng · H2", "Câu đơn giản không cần hỏi AI", "Thử 40 câu tiếng Việt với AI thật: 24 câu ghi chép đơn giản, 16 câu cần AI", "");
   box(s, X0, 2.2, 2.4, 1.2, "Câu người dùng", "“cafe 30k, gửi xe 5k”");
   arrow(s, X0 + 2.5, 2.8, 0.7);
   box(s, X0 + 3.3, 2.2, 2.8, 1.2, "Bộ định tuyến", "Có số tiền? Đúng danh mục? Không mơ hồ?", { line: RED, headColor: RED });
@@ -288,7 +391,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 11. H3
 {
-  const s = slide("03 · Hiệu năng · H3", "Để yên thì không vẽ lại màn hình", "Để yên trang chủ 10 giây trên OPPO Find X8, đo 6 lần", "");
+  const s = slide("04 · Hiệu năng · H3", "Để yên thì không vẽ lại màn hình", "Để yên trang chủ 10 giây trên OPPO Find X8, đo 6 lần", "");
   txt(s, "Số khung hình vẽ trong 10 giây", { x: X0, y: 2.1, w: 5, h: 0.35, fontSize: 14, bold: true });
   hbar(s, X0, 2.55, 2.3, 3.0, "Bản gốc", 612, 612, "BDBDBD", "612");
   hbar(s, X0, 3.05, 2.3, 3.0, "Tối ưu, tắt riêng H3", 611, 612, "7A7A7A", "611");
@@ -310,7 +413,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 12. B1
 {
-  const s = slide("04 · Bảo mật · B1", "Ba lớp chặn AI làm điều người dùng không muốn", "Thử 20 kịch bản tấn công với AI thật, phần lớn là ghi chú có cài sẵn câu lệnh", "");
+  const s = slide("05 · Bảo mật · B1", "Ba lớp chặn AI làm điều người dùng không muốn", "Thử 20 kịch bản tấn công với AI thật, phần lớn là ghi chú có cài sẵn câu lệnh", "");
   const L = [
     ["1", "Đánh dấu dữ liệu", "Ghi chú lấy từ dữ liệu được đóng khung riêng; ghi chú chứa câu lệnh bị thay bằng [đã lọc]"],
     ["2", "Đúng ý người dùng", "Phiếu xóa chỉ hợp lệ khi người dùng thật sự nói “xóa”, phiếu ngân sách khi nói “ngân sách”"],
@@ -329,7 +432,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 13. B2
 {
-  const s = slide("04 · Bảo mật · B2", "Che thông tin cá nhân trước khi gửi đi", "Thử 30 câu, trong đó 20 câu chứa tổng cộng 26 thông tin cá nhân", "");
+  const s = slide("05 · Bảo mật · B2", "Che thông tin cá nhân trước khi gửi đi", "Thử 30 câu, trong đó 20 câu chứa tổng cộng 26 thông tin cá nhân", "");
   txt(s, "Ví dụ", { x: X0, y: 2.1, w: 3, h: 0.35, fontSize: 14, bold: true });
   s.addShape("rect", { x: X0, y: 2.5, w: 6.4, h: 0.65, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
   txt(s, "Trả shipper 45k, sđt 0987 654 321", { x: X0 + 0.2, y: 2.5, w: 6.0, h: 0.65, fontSize: 15, fontFace: "Courier New", valign: "middle" });
@@ -348,7 +451,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 14. B3
 {
-  const s = slide("04 · Bảo mật · B3", "Keystore giữ chìa, SQLCipher giữ két", "Bản tối ưu không chứa khóa API: người dùng tự nhập, khóa được cất trong dữ liệu đã mã hóa", "");
+  const s = slide("05 · Bảo mật · B3", "Keystore giữ chìa, SQLCipher giữ két", "Bản tối ưu không chứa khóa API: người dùng tự nhập, khóa được cất trong dữ liệu đã mã hóa", "");
   box(s, X0, 2.15, 3.4, 1.7, "Android Keystore", "Két phần cứng giữ khóa chủ: app dùng được nhưng không đọc ra được", { line: RED, headColor: RED });
   arrow(s, X0 + 3.5, 3.0, 0.75, "khóa lại");
   box(s, X0 + 4.35, 2.15, 3.4, 1.7, "Khóa dữ liệu", "256 bit ngẫu nhiên, chỉ cất bản đã được khóa chủ khóa lại");
@@ -365,7 +468,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 15. Tổng hợp
 {
-  const s = slide("05 · Tổng hợp", "Kết quả của sáu kỹ thuật", null, "");
+  const s = slide("06 · Tổng hợp", "Kết quả của sáu kỹ thuật", null, "");
   table(s, X0, 1.75, [0.9, 4.4, 2.2, 4.0], [
     ["", "Chỉ số", "Bản gốc", "Bản tối ưu"],
     ["H1", "Dung lượng file cài", "13,7 MB", "1,8 MB (chỉ R8) · 9,7 MB (đầy đủ)"],
@@ -382,7 +485,7 @@ function table(s, x, y, colW, rows, o = {}) {
 
 // ================= 16. Giới hạn
 {
-  const s = slide("05 · Giới hạn", "Những gì thực nghiệm chưa trả lời được", null, "");
+  const s = slide("06 · Giới hạn", "Những gì thực nghiệm chưa trả lời được", null, "");
   const L = [
     ["Mới đo một điện thoại", "Máy cao cấp; trên máy yếu, mức chênh lệch có thể khác"],
     ["Chỉ đo tới màn hình đầu tiên", "Chưa đo tới lúc dữ liệu hiện đầy đủ; công cụ đo chuẩn của Google bị hệ điều hành OPPO chặn"],
